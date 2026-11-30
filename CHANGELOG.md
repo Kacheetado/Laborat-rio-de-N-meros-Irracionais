@@ -1,5 +1,17 @@
 ## 📝 Histórico de Versões
 
+## [1.1.8]
+- **Novo:** Forma fatorada do polinômio na aba "Solucionador de Polinômios"
+- **Novo:** Soma do produto das raízes tomado 2 a 2 na aba "Solucionador de Polinômios"
+- **Remoção:** As abas Critério de Eisenstein, Frações contínuas, Tabela de Notáveis e Contexto Histórico.
+- **Melhoria:** Reformulação completa da interface do site
+- **Melhoria:** Reformulação do plano complexo
+- **Melhoria:** Adição de novos pontos notáveis interativos no gráfico da aba "Solucionador de Polinômios"
+- **Melhoria:** O construtor de polinômios moveu-se para uma sessão sanfonada
+- **Melhoria:** Análise geométrica de polinômios de grau maior que dois
+- **Melhoria:** As raízes dos polinômios vêm em forma algébrica e decimal
+- **Melhoria:** Desmembramento do app.js em 6 motores matemáticos  
+
 ## [1.1.7]
 - **Novo:** Implementação do detector automático de idiomas
 - **Melhoria:** Reformulação estrutural do rodapé e remoção de textos obsoletos do site
@@ -102,10 +114,9 @@
 * **Novo:** Implementação de suporte completo a quatro idiomas (Português, Inglês, Espanhol e Francês).
 
 ### [1.0.1]
-* **Novo:** Aba de Funções Trigonométricas (cálculo de ângulos e verificação de irracionalidade).
-* **Novo:** Aba do Critério de Irredutibilidade de Eisenstein (decomposição + TRR).
-* **Novo:** Aba de Reconhecimento Construtivo via Frações Contínuas Simples (aproximações racionais e decimais).
-* **Novo:** [Insira aqui a descrição da quarta aba mencionada no texto original].
+* **Novo:** Aba de Funções Trigonométricas.
+* **Novo:** Aba do Critério de Irredutibilidade de Eisenstein.
+* **Novo:** Aba de Reconhecimento Construtivo via Frações Contínuas Simples.
 
 ### [1.0.0] - Lançamento Inicial
 * Abas fundamentais implementadas (Teorema Fundamental da Aritmética, TRR, Tabela de Notáveis e História).
