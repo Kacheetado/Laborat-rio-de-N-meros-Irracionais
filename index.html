@@ -10,14 +10,57 @@
 
   <!-- PWA Manifest e Tema -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#202020">
   <link rel="apple-touch-icon" href="icon-192.png">
 
-  <!-- Tailwind CSS CDN com suporte a Dark Mode -->
+  <!-- Tipografia Acadêmica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN com paleta cinza neutra (estilo Microsoft Edge Dark Mode) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            /* Remapeia slate para cinza neutro (sem tom azulado), garantindo harmonia até nos blocos injetados pelo app.js */
+            slate: {
+              50: '#f7f7f7',
+              100: '#efefef',
+              200: '#e0e0e0',
+              300: '#cccccc',
+              400: '#a3a3a3',
+              500: '#767676',
+              600: '#525252',
+              700: '#424242',
+              800: '#333333',
+              900: '#262626',
+              950: '#1c1c1c',
+            },
+            edge: {
+              chrome: '#1b1b1b',
+              bar: '#202020',
+              nav: '#242424',
+              bg: '#2b2b2b',
+              card: '#333333',
+              input: '#262626',
+              hover: '#3d3d3d',
+              border: '#454545',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            'soft': '0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -12px rgba(0, 0, 0, 0.10)',
+            'soft-dark': '0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 24px -12px rgba(0, 0, 0, 0.50)',
+          }
+        }
+      }
     }
   </script>
 
@@ -32,35 +75,162 @@
   <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
 
   <style>
+    /* Fundo com grade matemática sutil (neutra) */
+    .math-grid-bg {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .dark .math-grid-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    }
+
+    /* Abas modernas */
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.65rem;
+      font-weight: 500;
+      color: #525252;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #171717;
+      background-color: #efefef;
+    }
+
+    .dark .tab-btn {
+      color: #b5b5b5;
+    }
+
+    .dark .tab-btn:hover {
+      color: #ffffff;
+      background-color: #363636;
+    }
+
     .tab-btn.active {
-      border-bottom: 3px solid #2563eb;
       color: #1d4ed8;
+      background-color: #eff6ff;
       font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22);
     }
 
     .dark .tab-btn.active {
-      border-bottom: 3px solid #3b82f6;
-      color: #60a5fa;
+      color: #ffffff;
+      background-color: #3a3a3a;
+      box-shadow: inset 0 0 0 1px #525252;
     }
 
+    .tab-btn .tab-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: #e5e5e5;
+      color: #404040;
+      transition: all 0.16s ease;
+    }
+
+    .dark .tab-btn .tab-index {
+      background-color: #333333;
+      color: #cccccc;
+    }
+
+    .tab-btn.active .tab-index {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .dark .tab-btn.active .tab-index {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    /* Blocos gerados dinamicamente pelo app.js */
     .math-step {
-      border-left: 3px solid #3b82f6;
-      padding-left: 0.75rem;
-      margin-top: 0.5rem;
-      margin-bottom: 0.5rem;
+      border-left: 3px solid #2563eb;
+      background-color: #f5f5f5;
+      padding: 0.75rem 1rem;
+      margin-top: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-radius: 0 0.7rem 0.7rem 0;
+    }
+
+    .dark .math-step {
+      border-left-color: #60a5fa;
+      background-color: #2a2a2a;
     }
 
     .step-box {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      padding: 1rem;
-      margin-top: 0.75rem;
+      background-color: #f7f7f7;
+      border: 1px solid #e2e2e2;
+      border-radius: 0.85rem;
+      padding: 1.15rem 1.25rem;
+      margin-top: 1rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .dark .step-box {
-      background-color: #1e293b;
-      border-color: #334155;
+      background-color: #2a2a2a;
+      border-color: #424242;
+    }
+
+    /* Respiro e responsividade de fórmulas KaTeX e SVGs nos outputs */
+    .lab-output .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.45rem 0;
+      margin: 0.65rem 0;
+    }
+
+    .lab-output svg {
+      max-width: 100%;
+      border-radius: 0.75rem;
+    }
+
+    /* Animação sutil de entrada dos resultados */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .lab-output:not(.hidden) {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    /* Accordion do Construtor de Expressões */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Barra de rolagem discreta na navegação mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 
@@ -74,280 +244,296 @@
   </script>
 </head>
 
-<body
-  class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 min-h-screen flex flex-col font-sans transition-colors duration-300">
+<body class="bg-[#efefef] dark:bg-edge-bg text-neutral-800 dark:text-neutral-200 min-h-screen flex flex-col font-sans antialiased transition-colors duration-300 math-grid-bg">
 
-  <!-- Cabeçalho -->
-  <header class="bg-slate-900 dark:bg-slate-950 text-white py-6 border-b border-slate-700 shadow-md">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <h1 data-i18n="app_title" class="text-2xl font-bold tracking-tight">Laboratório de Números Irracionais</h1>
-      </div>
-      <div class="flex items-center gap-3 flex-wrap">  
-        <!-- Toggle Dark/Light Mode -->
-        <button id="theme-toggle" onclick="toggleTheme()"
-          class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors border border-slate-700"
-          title="Alternar Tema">
-          <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-          </svg>
-          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-              fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
-
-        <!-- Seletor de Idiomas -->
-        <div class="inline-flex bg-slate-800 border border-slate-700 rounded-lg p-0.5 text-xs font-medium notranslate">
-          <button onclick="mudarIdioma('pt')"
-            class="lang-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors bg-blue-600 text-white font-semibold"
-            data-lang="pt">PT</button>
-          <button onclick="mudarIdioma('en')"
-            class="lang-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors"
-            data-lang="en">EN</button>
-          <button onclick="mudarIdioma('es')"
-            class="lang-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors"
-            data-lang="es">ES</button>
-          <button onclick="mudarIdioma('fr')"
-            class="lang-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors"
-            data-lang="fr">FR</button>
+  <!-- Cabeçalho Escuro Neutro -->
+  <header class="sticky top-0 z-30 shadow-sm">
+    <!-- Barra Principal do Cabeçalho -->
+    <div class="bg-edge-bar dark:bg-edge-chrome border-b border-neutral-800 dark:border-neutral-800 text-white transition-colors duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Marca Limpa -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M5 17.5L8.2 21.5L13.2 8.5H23" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="18.5" cy="17.5" r="3" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </div>
+          <h1 data-i18n="app_title" class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+            Laboratório de Números Irracionais
+          </h1>
         </div>
-        
+
+        <!-- Controles Direitos: GitHub, Idioma, Tema -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a href="https://github.com/Kacheetado/Laborat-rio-de-N-meros-Irracionais" target="_blank" rel="noopener noreferrer"
+            class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#2c2c2c] hover:bg-[#3a3a3a] text-neutral-300 hover:text-white border border-[#3e3e3e] transition-colors"
+            title="GitHub">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+
+          <!-- Seletor de Idiomas -->
+          <div class="inline-flex bg-[#2c2c2c] border border-[#3e3e3e] rounded-lg p-0.5 text-xs font-medium notranslate">
+            <button onclick="mudarIdioma('pt')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="pt">PT</button>
+            <button onclick="mudarIdioma('en')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="en">EN</button>
+            <button onclick="mudarIdioma('es')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="es">ES</button>
+            <button onclick="mudarIdioma('fr')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="fr">FR</button>
+          </div>
+
+          <!-- Toggle Dark/Light Mode -->
+          <button id="theme-toggle" onclick="toggleTheme()"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#2c2c2c] hover:bg-[#3a3a3a] text-neutral-300 hover:text-white border border-[#3e3e3e] transition-colors"
+            title="Alternar Tema">
+            <svg id="theme-toggle-dark-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+            </svg>
+            <svg id="theme-toggle-light-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+        </div>
       </div>
+    </div>
+
+    <!-- Barra de Navegação (4 Módulos) -->
+    <div class="bg-white/95 dark:bg-edge-nav/95 backdrop-blur-md border-b border-neutral-200 dark:border-[#383838] transition-colors duration-300">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-sm" aria-label="Módulos do Laboratório">
+        <button onclick="switchTab('tfa')" id="tab-tfa" class="tab-btn active">
+          <span class="tab-index">1</span>
+          <span data-i18n="tab_tfa">Verificador TFA</span>
+        </button>
+        <button onclick="switchTab('solver')" id="tab-solver" class="tab-btn">
+          <span class="tab-index">2</span>
+          <span data-i18n="tab_solver">Solucionador de Polinômios</span>
+        </button>
+        <button onclick="switchTab('trig')" id="tab-trig" class="tab-btn">
+          <span class="tab-index">3</span>
+          <span data-i18n="tab_trig">Funções Trigonométricas</span>
+        </button>
+        <button onclick="switchTab('log')" id="tab-log" class="tab-btn">
+          <span class="tab-index">4</span>
+          <span data-i18n="tab_log">Logaritmos</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Navegação em Abas -->
-  <div
-    class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 shadow-sm transition-colors duration-300">
-    <nav class="max-w-6xl mx-auto px-4 flex space-x-6 overflow-x-auto text-sm font-medium">
-      <button onclick="switchTab('tfa')" id="tab-tfa"
-        class="tab-btn active py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_tfa">
-        1. Verificador TFA
-      </button>
-      <button onclick="switchTab('solver')" id="tab-solver"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_solver">
-        2. Solucionador de Polinômios
-      </button>
-      <button onclick="switchTab('trig')" id="tab-trig"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_trig">
-        3. Funções Trigonométricas
-      </button>
-      <button onclick="switchTab('log')" id="tab-log"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_log">
-        4. Logaritmos
-      </button>
-      <button onclick="switchTab('eisenstein')" id="tab-eisenstein"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_eisenstein">
-        5. Critério de Eisenstein
-      </button>
-      <button onclick="switchTab('fraccont')" id="tab-fraccont"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_fraccont">
-        6. Frações Contínuas
-      </button>
-      <button onclick="switchTab('tabela')" id="tab-tabela"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_tabela">
-        7. Tabela de Notáveis
-      </button>
-      <button onclick="switchTab('historia')" id="tab-historia"
-        class="tab-btn py-4 px-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
-        data-i18n="tab_historia">
-        8. Contexto Histórico
-      </button>
-    </nav>
-  </div>
-
   <!-- Conteúdo Principal -->
-  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
 
-    <!-- ABA 1: TFA -->
+    <!-- ========================================================= -->
+    <!-- ABA 1: VERIFICADOR TFA                                    -->
+    <!-- ========================================================= -->
     <section id="pane-tfa" class="space-y-6">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 data-i18n="tfa_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">1. Demonstração via
-          Teorema Fundamental da Aritmética</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6" data-i18n="tfa_desc">
+      <div class="bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark transition-colors">
+        <h2 data-i18n="tfa_title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-white mb-2">
+          Demonstração via Teorema Fundamental da Aritmética
+        </h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-3xl mb-5" data-i18n="tfa_desc">
           Investigue a irracionalidade de raízes \(\sqrt[n]{K}\) examinando a divisibilidade e paridade dos expoentes na
           decomposição prima canônica. Pela unicidade do TFA, um número inteiro não admite duas fatorações distintas.
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end max-w-2xl">
-          <div>
-            <label for="tfa-index" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="tfa_lbl_index">Índice (n &ge; 2):</label>
+        <!-- Atalhos rápidos TFA -->
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-neutral-500 dark:text-neutral-400 font-semibold" data-i18n="quick_ex">Exemplos rápidos:</span>
+          <button type="button" onclick="quickTFA(2, 2)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\sqrt{2}\)</button>
+          <button type="button" onclick="quickTFA(2, 72)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\sqrt{72}\)</button>
+          <button type="button" onclick="quickTFA(3, 2)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\sqrt[3]{2}\)</button>
+          <button type="button" onclick="quickTFA(3, 64)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\sqrt[3]{64}\)</button>
+          <button type="button" onclick="quickTFA(4, 180)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\sqrt[4]{180}\)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end max-w-3xl">
+          <div class="sm:col-span-3">
+            <label for="tfa-index" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="tfa_lbl_index">
+              Índice (n &ge; 2):
+            </label>
             <input type="number" id="tfa-index" min="2" max="10" value="2"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
-          <div class="sm:col-span-2">
-            <label for="tfa-input" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="tfa_lbl_rad">Radicando (K inteiro positivo):</label>
-            <input type="number" id="tfa-input" min="2" max="1000000" value="" placeholder="ex: 72 "
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+          <div class="sm:col-span-6">
+            <label for="tfa-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="tfa_lbl_rad">
+              Radicando (K inteiro positivo):
+            </label>
+            <input type="number" id="tfa-input" min="2" max="1000000" value="" placeholder="ex: 72" data-i18n-placeholder="placeholder_rad"
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <button onclick="executarTFA()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
+              class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
               data-i18n="tfa_btn">
               Demonstrar
             </button>
           </div>
         </div>
       </div>
+
       <div id="tfa-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
+        class="lab-output bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark hidden transition-colors">
       </div>
     </section>
 
-    <!-- ABA 2: SOLVER POLINÔMIOS -->
+    <!-- ========================================================= -->
+    <!-- ABA 2: SOLUCIONADOR DE POLINÔMIOS & ANÁLISE HÍBRIDA       -->
+    <!-- ========================================================= -->
     <section id="pane-solver" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 data-i18n="solver_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">2. Solucionador de
-          Polinômios</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4" data-i18n="solver_desc">
+      <div class="bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark transition-colors">
+        <h2 data-i18n="solver_title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-white mb-2">
+          Solucionador de Polinômios
+        </h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-4xl mb-5" data-i18n="solver_desc">
           Insira qualquer polinômio com coeficientes inteiros \(P(x) = a_n x^n + \dots + a_1 x + a_0\). O algoritmo
           encontra todos os candidatos racionais \(\pm \frac{p}{q}\) pelo TRR, fatora por Briot-Ruffini, extrai as
           raízes racionais e isola as raízes irracionais remanescentes.
         </p>
 
-        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-slate-500 dark:text-slate-400 font-semibold" data-i18n="quick_ex">Exemplos rápidos:</span>
-          <button onclick="carregarExemplo('(2x-1)(x-2)(x+3) = 0')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">(2x-1)(x-2)(x+3)
-            = 0</button>
-          <button onclick="carregarExemplo('x^3 - 2')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">x³
-            - 2</button>
-          <button onclick="carregarExemplo('8x^3 - 6x - 1')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">8x³
-            - 6x - 1 (cos 20°)</button>
-          <button onclick="carregarExemplo('x^4 - 5x^2 + 6')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">x⁴
-            - 5x² + 6</button>
-          <button onclick="carregarExemplo('2x^2 + 5 = x + 3')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">2x²
-            + 5 = x + 3</button>
-          <button onclick="carregarExemplo('x^3 - x^2 + x - 1')"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">x³
-            - x² + x - 1</button>
-        </div>
-
-        <!-- gerador de polinômios com expressões algébricas -->
-        <div
-          class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800 mb-6 transition-colors">
-          <h3 class="text-sm font-bold text-blue-900 dark:text-blue-300 mb-2" data-i18n="gen_title">Construtor de
-            Expressões (Gerador de Polinômio Minimal)</h3>
-          <p class="text-xs text-blue-800 dark:text-blue-400 mb-3" data-i18n="gen_desc">
-            Quer provar que uma expressão como \(\frac{\sqrt{7}}{3}\) é irracional? Insira os valores abaixo para gerar
-            o polinômio correspondente e enviá-lo ao solucionador.
-          </p>
-
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-semibold text-blue-900 dark:text-blue-300">\(x =\)</span>
-              <span class="text-xl text-slate-400 dark:text-slate-500 font-light">(</span>
-
-              <input type="number" id="gen-a" value="" placeholder="A"
-                class="w-12 px-2 py-1 bg-white dark:bg-slate-700 dark:text-white text-center border border-slate-300 dark:border-slate-600 rounded focus:ring-1 focus:ring-blue-500"
-                title="Coeficiente A">
-
-              <div class="flex items-center">
-                <span class="font-bold text-slate-700 dark:text-slate-300 mr-1">\(\sqrt[n]{k}\)</span>
-                <input type="number" id="gen-n" value="" placeholder="N" min="2"
-                  class="w-10 px-1 py-1 bg-white dark:bg-slate-700 dark:text-white text-center border border-slate-300 dark:border-slate-600 rounded focus:ring-1 focus:ring-blue-500 text-xs"
-                  title="Índice da Raiz (N)">
-                <span class="font-bold text-slate-700 dark:text-slate-300 mx-1">\(]{\vphantom{X}}\)</span>
-                <input type="number" id="gen-k" value="" placeholder="K"
-                  class="w-14 px-2 py-1 bg-white dark:bg-slate-700 dark:text-white text-center border border-slate-300 dark:border-slate-600 rounded focus:ring-1 focus:ring-blue-500"
-                  title="Radicando K">
-              </div>
-
-              <span class="font-bold text-slate-700 dark:text-slate-300">\(+\)</span>
-              <input type="number" id="gen-b" value="" placeholder="B"
-                class="w-12 px-2 py-1 bg-white dark:bg-slate-700 dark:text-white text-center border border-slate-300 dark:border-slate-600 rounded focus:ring-1 focus:ring-blue-500"
-                title="Termo B">
-
-              <span class="text-xl text-slate-400 dark:text-slate-500 font-light">)</span>
-              <span class="font-bold text-slate-700 dark:text-slate-300">/</span>
-              <input type="number" id="gen-c" value="" placeholder="C"
-                class="w-12 px-2 py-1 bg-white dark:bg-slate-700 dark:text-white text-center border border-slate-300 dark:border-slate-600 rounded focus:ring-1 focus:ring-blue-500"
-                title="Denominador C">
-            </div>
-
-            <button onclick="gerarEEnviarPolinomio()"
-              class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-1.5 rounded-lg transition-colors text-xs shadow-sm whitespace-nowrap mt-2 sm:mt-0"
-              data-i18n="gen_btn">
-              Gerar e Solucionar
-            </button>
-          </div>
-          <div id="gen-steps" class="mt-3 text-xs text-slate-700 dark:text-slate-300 hidden"></div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 items-end max-w-3xl">
+        <!-- Entrada Principal -->
+        <div class="flex flex-col sm:flex-row gap-3 items-end mb-4">
           <div class="flex-grow w-full">
             <label for="poly-input"
-              class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
+              class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5"
               data-i18n="solver_lbl_poly">Polinômio P(x):</label>
-            <input type="text" id="poly-input" value="" placeholder="Ex: x^2 +3x - 2"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+            <input type="text" id="poly-input" value="" placeholder="Ex: x^2 + 3x - 2" data-i18n-placeholder="solver_poly_placeholder"
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-4 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
           <button onclick="resolverPolinomio()"
-            class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg transition-colors shadow-sm whitespace-nowrap"
+            class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm whitespace-nowrap"
             data-i18n="solver_btn">
             Solucionar Passo a Passo
           </button>
         </div>
+
+        <!-- Exemplos rápidos -->
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-neutral-500 dark:text-neutral-400 font-semibold" data-i18n="quick_ex">Exemplos rápidos:</span>
+          <button type="button" onclick="carregarExemplo('(2x-1)(x-2)(x+3) = 0')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">(2x-1)(x-2)(x+3) = 0</button>
+          <button type="button" onclick="carregarExemplo('x^3 - 2')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">x³ - 2</button>
+          <button type="button" onclick="carregarExemplo('8x^3 - 6x - 1')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">8x³ - 6x - 1 (cos 20°)</button>
+          <button type="button" onclick="carregarExemplo('x^4 - 5x^2 + 6')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">x⁴ - 5x² + 6</button>
+          <button type="button" onclick="carregarExemplo('2x^2 + 5 = x + 3')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">2x² + 5 = x + 3</button>
+          <button type="button" onclick="carregarExemplo('x^3 - x^2 + x - 1')"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">x³ - x² + x - 1</button>
+        </div>
+
+        <!-- Construtor de Expressões em Sanfona -->
+        <details id="radical-builder-accordion" class="group rounded-xl border border-neutral-200 dark:border-edge-border bg-neutral-50 dark:bg-[#2a2a2a] transition-colors">
+          <summary class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-blue-600/10 dark:bg-[#3a3a3a] text-blue-700 dark:text-blue-400 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                \(\sqrt[n]{k}\)
+              </span>
+              <div class="min-w-0">
+                <span class="block text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate" data-i18n="gen_title">
+                  Construtor de Expressões
+                </span>
+                <span class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400" data-i18n="gen_summary_hint">
+                  Expandir para montar \(P(x)\) automaticamente a partir de um radical \(\frac{A\sqrt[n]{K} + B}{C}\)
+                </span>
+              </div>
+            </div>
+            <svg class="accordion-chevron w-4 h-4 text-neutral-500 dark:text-neutral-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </summary>
+
+          <div class="px-4 pb-4 pt-2 border-t border-neutral-200 dark:border-[#3e3e3e]">
+            <p class="text-xs text-neutral-600 dark:text-neutral-300 mb-3" data-i18n="gen_desc">
+              Quer provar que uma expressão como \(\frac{\sqrt{7}}{3}\) é irracional? Insira os valores abaixo para gerar
+              o polinômio correspondente e enviá-lo ao solucionador.
+            </p>
+
+            <div class="flex flex-col lg:flex-row lg:items-center gap-3 text-sm">
+              <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-edge-card px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-edge-border">
+                <span class="font-semibold text-neutral-800 dark:text-neutral-200">\(x =\)</span>
+                <span class="text-xl text-neutral-400 dark:text-neutral-500 font-light">(</span>
+
+                <input type="number" id="gen-a" value="" placeholder="A"
+                  class="w-14 px-2 py-1 bg-neutral-50 dark:bg-edge-input dark:text-white text-center font-mono border border-neutral-300 dark:border-[#4d4d4d] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  title="Coeficiente A">
+
+                <div class="flex items-center">
+                  <span class="font-bold text-neutral-700 dark:text-neutral-300 mr-1">\(\sqrt[n]{k}\)</span>
+                  <input type="number" id="gen-n" value="" placeholder="N" min="2"
+                    class="w-12 px-1.5 py-1 bg-neutral-50 dark:bg-edge-input dark:text-white text-center font-mono border border-neutral-300 dark:border-[#4d4d4d] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-xs"
+                    title="Índice da Raiz (N)">
+                  <span class="font-bold text-neutral-700 dark:text-neutral-300 mx-1">\(]{\vphantom{X}}\)</span>
+                  <input type="number" id="gen-k" value="" placeholder="K"
+                    class="w-16 px-2 py-1 bg-neutral-50 dark:bg-edge-input dark:text-white text-center font-mono border border-neutral-300 dark:border-[#4d4d4d] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    title="Radicando K">
+                </div>
+
+                <span class="font-bold text-neutral-700 dark:text-neutral-300">\(+\)</span>
+                <input type="number" id="gen-b" value="" placeholder="B"
+                  class="w-14 px-2 py-1 bg-neutral-50 dark:bg-edge-input dark:text-white text-center font-mono border border-neutral-300 dark:border-[#4d4d4d] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  title="Termo B">
+
+                <span class="text-xl text-neutral-400 dark:text-neutral-500 font-light">)</span>
+                <span class="font-bold text-neutral-700 dark:text-neutral-300">/</span>
+                <input type="number" id="gen-c" value="" placeholder="C"
+                  class="w-14 px-2 py-1 bg-neutral-50 dark:bg-edge-input dark:text-white text-center font-mono border border-neutral-300 dark:border-[#4d4d4d] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  title="Denominador C">
+              </div>
+
+              <button onclick="gerarEEnviarPolinomio()"
+                class="bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl transition text-xs shadow-sm whitespace-nowrap"
+                data-i18n="gen_btn">
+                Gerar e Solucionar
+              </button>
+            </div>
+            <div id="gen-steps" class="mt-3 text-xs text-neutral-700 dark:text-neutral-300 hidden"></div>
+          </div>
+        </details>
       </div>
+
       <div id="solver-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
+        class="lab-output bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark hidden transition-colors">
       </div>
     </section>
 
-    <!-- ABA 3: TRIGONOMETRIA -->
+    <!-- ========================================================= -->
+    <!-- ABA 3: FUNÇÕES TRIGONOMÉTRICAS                            -->
+    <!-- ========================================================= -->
     <section id="pane-trig" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 data-i18n="trig_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">3. Funções
-          Trigonométricas</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4" data-i18n="trig_desc">
+      <div class="bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark transition-colors">
+        <h2 data-i18n="trig_title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-white mb-2">
+          Funções Trigonométricas
+        </h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-4xl mb-5" data-i18n="trig_desc">
           Investigue a irracionalidade dos valores trigonométricos. De acordo com o Teorema de Niven, para ângulos
           racionais \(\theta \in [0^\circ, 90^\circ]\), os únicos casos em que \(\sin(\theta)\) ou \(\cos(\theta)\) são
           racionais ocorrem em \(\theta \in \{0^\circ, 30^\circ, 90^\circ\}\). Todos os outros geram valores
           irracionais.
         </p>
 
-        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-slate-500 dark:text-slate-400 font-semibold" data-i18n="trig_shortcuts">Atalhos
-            didáticos:</span>
-          <button onclick="setTrig('cos', 20)"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">cos(20°)</button>
-          <button onclick="setTrig('sin', 45)"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">sin(45°)</button>
-          <button onclick="setTrig('cos', 36)"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">cos(36°)
-            &bull; (\(\phi\))</button>
-          <button onclick="setTrig('sin', 15)"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">sin(15°)</button>
-          <button onclick="setTrig('sin', 30)"
-            class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1 rounded text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">sin(30°)</button>
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-neutral-500 dark:text-neutral-400 font-semibold" data-i18n="trig_shortcuts">Atalhos didáticos:</span>
+          <button type="button" onclick="setTrig('cos', 20)"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">cos(20°)</button>
+          <button type="button" onclick="setTrig('sin', 45)"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">sin(45°)</button>
+          <button type="button" onclick="setTrig('cos', 36)"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">cos(36°) &bull; (\(\phi\))</button>
+          <button type="button" onclick="setTrig('sin', 15)"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">sin(15°)</button>
+          <button type="button" onclick="setTrig('sin', 30)"
+            class="bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">sin(30°)</button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end max-w-xl">
-          <div>
-            <label for="trig-func" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="trig_lbl_func">Função:</label>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end max-w-2xl">
+          <div class="sm:col-span-4">
+            <label for="trig-func" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="trig_lbl_func">
+              Função:
+            </label>
             <select id="trig-func"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
               <option value="sin" data-i18n="opt_sin">Seno</option>
               <option value="cos" selected data-i18n="opt_cos">Cosseno</option>
               <option value="tan" data-i18n="opt_tan">Tangente</option>
@@ -356,432 +542,132 @@
               <option value="cot" data-i18n="opt_cot">Cotangente</option>
             </select>
           </div>
-          <div>
-            <label for="trig-angle"
-              class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="trig_lbl_angle">Ângulo em Graus (°):</label>
-            <input type="number" id="trig-angle" value="20" step="1" placeholder="ex: 30"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+          <div class="sm:col-span-4">
+            <label for="trig-angle" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="trig_lbl_angle">
+              Ângulo em Graus (°):
+            </label>
+            <input type="number" id="trig-angle" value="20" step="1" placeholder="ex: 30" data-i18n-placeholder="placeholder_angle"
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
-          <div>
+          <div class="sm:col-span-4">
             <button onclick="analisarTrig()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
+              class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
               data-i18n="trig_btn">
               Analisar Racionalidade
             </button>
           </div>
         </div>
       </div>
+
       <div id="trig-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
+        class="lab-output bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark hidden transition-colors">
       </div>
     </section>
 
-    <!-- ABA 4: LOGARITMOS -->
+    <!-- ========================================================= -->
+    <!-- ABA 4: LOGARITMOS                                         -->
+    <!-- ========================================================= -->
     <section id="pane-log" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors ">
-        <h2 data-i18n="log_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">4. Demonstração de
-          Irracionalidade de Logaritmos</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6" data-i18n="log_desc">
+      <div class="bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark transition-colors">
+        <h2 data-i18n="log_title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-white mb-2">
+          Demonstração de Irracionalidade de Logaritmos
+        </h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-4xl mb-5" data-i18n="log_desc">
           Verifique a irracionalidade de \(\log_b(a)\). Se o logaritmo for igual a uma fração racional \(p/q\), então
           \(b^p = a^q\). Pelo Teorema Fundamental da Aritmética, isso exige que a base e o logaritmando compartilhem os
           mesmos fatores primos em proporções exatas.
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end max-w-2xl">
-          <div>
-            <label for="log-base" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="log_lbl_base">Base (b &ge; 2):</label>
-            <input type="text" id="log-base" value="10" placeholder="ex: 2, 10, e"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+        <!-- Atalhos rápidos Logaritmos -->
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-neutral-500 dark:text-neutral-400 font-semibold" data-i18n="quick_ex">Exemplos rápidos:</span>
+          <button type="button" onclick="quickLog('10', 2)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\log_{10}(2)\)</button>
+          <button type="button" onclick="quickLog('2', 3)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\log_{2}(3)\)</button>
+          <button type="button" onclick="quickLog('8', 4)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\log_{8}(4)\)</button>
+          <button type="button" onclick="quickLog('e', 2)" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-edge-input hover:bg-neutral-200 dark:hover:bg-edge-hover text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-edge-border transition-colors font-mono">\(\ln(2)\)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end max-w-3xl">
+          <div class="sm:col-span-3">
+            <label for="log-base" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="log_lbl_base">
+              Base (b &ge; 2):
+            </label>
+            <input type="text" id="log-base" value="10" placeholder="ex: 2, 10, e" data-i18n-placeholder="placeholder_base"
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
-          <div class="sm:col-span-2">
-            <label for="log-arg" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="log_lbl_arg">Logaritmando (a &ge; 1):</label>
-            <input type="number" id="log-arg" min="1" max="1000000" value="2"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+          <div class="sm:col-span-6">
+            <label for="log-arg" class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5" data-i18n="log_lbl_arg">
+              Logaritmando (a &ge; 1):
+            </label>
+            <input type="number" id="log-arg" min="1" max="1000000" value="2" data-i18n-placeholder="placeholder_arg"
+              class="w-full bg-neutral-50 dark:bg-edge-input border border-neutral-300 dark:border-[#4d4d4d] rounded-xl px-3.5 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:text-white transition">
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <button onclick="analisarLogaritmo()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
+              class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
               data-i18n="log_btn">
               Analisar
             </button>
           </div>
         </div>
       </div>
+
       <div id="log-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
-      </div>
-    </section>
-
-    <!-- ABA 5: EISENSTEIN -->
-    <section id="pane-eisenstein" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 data-i18n="eisen_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">5. Critério de
-          Irredutibilidade de Eisenstein</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4" data-i18n="eisen_desc">
-          Ferramenta avançada de Álgebra Abstrata: Se existir um primo \(p\) tal que \(p \mid a_i\) para todo \(i < n\),
-            \(p \nmid a_n\) e \(p^2 \nmid a_0\), o polinômio é irredutível sobre \(\mathbb{Q}\). Consequentemente, para
-            graus \(n \ge 2\), nenhuma de suas raízes pode ser racional! </p>
-
-            <div class="flex flex-col sm:flex-row gap-3 items-end max-w-3xl">
-              <div class="flex-grow w-full">
-                <label for="eisen-input"
-                  class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-                  data-i18n="solver_lbl_poly">Polinômio P(x):</label>
-                <input type="text" id="eisen-input" value="" placeholder="Ex: x^5 - 6x + 12"
-                  class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
-              </div>
-              <button onclick="executarEisenstein()"
-                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg transition-colors shadow-sm whitespace-nowrap"
-                data-i18n="eisen_btn">
-                Testar Primos
-              </button>
-            </div>
-      </div>
-      <div id="eisen-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
-      </div>
-    </section>
-
-    <!-- ABA 6: FRAÇÕES CONTÍNUAS -->
-    <section id="pane-fraccont" class="space-y-6 hidden">
-      <!-- Raizes n-esimas -->
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2"> <span data-i18n="cf_title">Reconhecimento
-            Construtivo via Frações Contínuas Simples</span></h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4" data-i18n="cf_desc">
-          Diferente da expansão decimal finita, a expansão em fração contínua de qualquer número racional sempre
-          termina, enquanto a de um irracional é estritamente infinita. Em particular, irracionais quadráticos produzem
-          expansões periódicas: \([a_0; \overline{a_1, a_2, \dots, a_k}]\).
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end max-w-2xl">
-          <div>
-            <!-- Reutilizamos o i18n da Aba 1 para manter o sistema de idiomas funfando-->
-            <label for="cf-index" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="tfa_lbl_index">Índice (n &ge; 2):</label>
-            <input type="number" id="cf-index" min="2" max="10" value="2"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
-          </div>
-          <div class="sm:col-span-2">
-            <label for="cf-radicand" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1"
-              data-i18n="tfa_lbl_rad">Radicando (K inteiro positivo):</label>
-            <input type="number" id="cf-radicand" min="2" max="1000" value="" placeholder="Ex: 19"
-              class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
-          </div>
-          <div>
-            <button onclick="executarFracaoContinua()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
-              data-i18n="cf_btn">
-              Expandir Fração
-            </button>
-          </div>
-        </div>
-      </div>
-      <div id="cf-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hidden transition-colors">
-      </div>
-
-      <!-- Expressões Gerais -->
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6 transition-colors">
-        <h2 data-i18n="cf_expr_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">Aproximações
-          Fracionárias de Constantes</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4" data-i18n="cf_expr_desc">Gere convergentes racionais
-          para expressões, constantes transcendentais ou trigonométricas.</p>
-
-        <!-- Teclado Matemático Simplificado -->
-        <div class="mb-4 p-2.5 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600 flex flex-wrap gap-2 items-center text-sm shadow-sm transition-colors">
-          <span class="text-slate-500 dark:text-slate-400 font-semibold text-xs uppercase mr-1">Inserir:</span>
-          <button onclick="inserirNoExpr('π')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-slate-600 hover:text-blue-700 dark:hover:text-blue-400 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif font-bold transition-all shadow-sm">\(\pi\)</button>
-          <button onclick="inserirNoExpr('e')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-slate-600 hover:text-blue-700 dark:hover:text-blue-400 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif font-bold transition-all shadow-sm">\(e\)</button>
-          <button onclick="inserirNoExpr('φ')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-slate-600 hover:text-blue-700 dark:hover:text-blue-400 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif font-bold transition-all shadow-sm">\(\phi\)</button>
-          <span class="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-1"></span>
-          <button onclick="inserirNoExpr('√(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\sqrt{\phantom{x}}\)</button>
-          <button onclick="inserirNoExpr('∛(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\sqrt[3]{\phantom{x}}\)</button>
-          <button onclick="inserirNoExpr('∜(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\sqrt[4]{\phantom{x}}\)</button>
-          <span class="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-1"></span>
-          <button onclick="inserirNoExpr('sen(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\sin\)</button>
-          <button onclick="inserirNoExpr('cos(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\cos\)</button>
-          <button onclick="inserirNoExpr('tg(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 font-serif transition-all shadow-sm">\(\tan\)</button>
-          <span class="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-1"></span>
-          <button onclick="inserirNoExpr('+')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\(+\)</button>
-          <button onclick="inserirNoExpr('-')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\(-\)</button>
-          <button onclick="inserirNoExpr('*')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\(\times\)</button>
-          <button onclick="inserirNoExpr('/')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\(\div\)</button>
-          <button onclick="inserirNoExpr('^')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\(x^y\)</button>
-          <span class="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-1"></span>
-          <button onclick="inserirNoExpr('(')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\((\)</button>
-          <button onclick="inserirNoExpr(')')" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 px-3 py-1.5 rounded text-slate-700 dark:text-slate-200 transition-all shadow-sm font-bold">\()\)</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end max-w-2xl">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1" data-i18n="cf_expr_lbl">Expressão:</label>
-            <input type="text" id="cf-expr-input" value="" placeholder="Use os botões acima ou digite..." oninput="this.value = this.value.toLowerCase()" class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-base focus:ring-2 focus:ring-blue-500 dark:text-white font-mono lowercase">
-          </div>
-
-          <button onclick="enviarParaAba2()"
-            class="w-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-900/60 font-medium px-4 py-1.5 rounded-lg transition-colors shadow-sm whitespace-nowrap text-xs flex items-center justify-center gap-1.5 border border-indigo-200 dark:border-indigo-800">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
-              </path>
-            </svg>
-            Levar para o Construtor
-          </button>
-          <div class="flex flex-col gap-2 w-full">
-            <button onclick="executarFracaoExpressao()"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors shadow-sm whitespace-nowrap">Gerar
-              Convergentes</button>
-          </div>
-        </div>
-      </div>
-      <div id="cf-expr-output"
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6 hidden transition-colors">
-      </div>
-    </section>
-
-    <!-- ABA 7: TABELA -->
-    <section id="pane-tabela" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-        <h2 data-i18n="tabela_title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">Tabela de Constantes
-          e Irracionais Notáveis</h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6" data-i18n="tabela_desc">
-          Diferenciação fundamental entre irracionais algébricos (raízes de equações com coeficientes inteiros) e
-          transcendentes (demonstrados fora da álgebra polinomial clássica).
-        </p>
-
-        <div class="overflow-x-auto notranslate rounded border border-slate-200 dark:border-slate-700">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr
-                class="bg-slate-100 dark:bg-slate-700 border-b border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200">
-                <th class="py-3 px-4 font-semibold" data-i18n="th_sym">Símbolo</th>
-                <th class="py-3 px-4 font-semibold" data-i18n="th_name">Nome / Origem</th>
-                <th class="py-3 px-4 font-semibold" data-i18n="th_val">Valor Decimal Aproximado</th>
-                <th class="py-3 px-4 font-semibold" data-i18n="th_class">Classificação</th>
-                <th class="py-3 px-4 font-semibold" data-i18n="th_poly">Polinômio Minimal / Prova</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-blue-600 dark:text-blue-400 text-base">\(\sqrt{2}\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_sqrt2_name">Constante de Pitágoras (Diagonal do
-                  quadrado unitário)</td>
-                <td class="py-3 px-4 font-mono text-xs">1,414213562373095...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_algebraic">Algébrico</span></td>
-                <td class="py-3 px-4 font-mono text-xs">x² - 2 = 0</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-blue-600 dark:text-blue-400 text-base">\(\sqrt{3}\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_sqrt3_name">Constante de Teodoro (Diagonal do cubo
-                  unitário)</td>
-                <td class="py-3 px-4 font-mono text-xs">1,732050807568877...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_algebraic">Algébrico</span></td>
-                <td class="py-3 px-4 font-mono text-xs">x² - 3 = 0</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-blue-600 dark:text-blue-400 text-base">\(\phi\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_phi_name">Número de Ouro (\(\frac{1+\sqrt{5}}{2}\))
-                </td>
-                <td class="py-3 px-4 font-mono text-xs">1,618033988749895...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_algebraic">Algébrico</span></td>
-                <td class="py-3 px-4 font-mono text-xs">x² - x - 1 = 0</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-400 text-base">\(\pi\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_pi_name">Pi (Razão perímetro/diâmetro na
-                  circunferência)</td>
-                <td class="py-3 px-4 font-mono text-xs">3,141592653589793...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_transcendent">Transcendente</span></td>
-                <td class="py-3 px-4 text-xs" data-i18n="row_pi_proof">Provado por Lindemann (1882)</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-400 text-base">\(e\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_e_name">Número de Euler (Base do logaritmo natural)
-                </td>
-                <td class="py-3 px-4 font-mono text-xs">2,718281828459045...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_transcendent">Transcendente</span></td>
-                <td class="py-3 px-4 text-xs" data-i18n="row_e_proof">Provado por Hermite (1873)</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-400 text-base">\(\ln(2)\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_ln2_name">Logaritmo natural de 2</td>
-                <td class="py-3 px-4 font-mono text-xs">0,693147180559945...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_transcendent">Transcendente</span></td>
-                <td class="py-3 px-4 text-xs">Teorema de Lindemann-Weierstrass</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-400 text-base">\(\zeta(3)\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_zeta_name">Constante de Apéry (\(\sum_{n=1}^\infty
-                  \frac{1}{n^3}\))</td>
-                <td class="py-3 px-4 font-mono text-xs">1,202056903159594...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_irrational">Irracional</span></td>
-                <td class="py-3 px-4 text-xs" data-i18n="row_zeta_proof">Provado por Apéry (1979) [Transcendência em
-                  aberto]</td>
-              </tr>
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                <td class="py-3 px-4 font-bold text-blue-600 dark:text-blue-400 text-base">\(\sqrt[3]{2}\)</td>
-                <td class="py-3 px-4 font-medium" data-i18n="row_delos_name">Constante de Delos (Duplicação do cubo)
-                </td>
-                <td class="py-3 px-4 font-mono text-xs">1,259921049894873...</td>
-                <td class="py-3 px-4"><span
-                    class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-semibold"
-                    data-i18n="tag_algebraic">Algébrico</span></td>
-                <td class="py-3 px-4 font-mono text-xs">x³ - 2 = 0</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 8: [senta que la vem] HISTÓRIA -->
-    <section id="pane-historia" class="space-y-6 hidden">
-      <div
-        class="bg-white dark:bg-slate-800 p-8 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed transition-colors">
-        <div>
-          <h2 data-i18n="hist_title" class="text-2xl font-bold text-slate-900 dark:text-white mb-2">A Evolução Histórica
-            e Epistemológica dos Irracionais</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="hist_subtitle">Da crise da
-            incomensurabilidade grega à formalização analítica de Dedekind e Cantor.</p>
-        </div>
-
-        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
-          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500"></span>
-            <span data-i18n="hist_h1">1. O Colapso Pitagórico e a Incomensurabilidade (séc. V a.C.)</span>
-          </h3>
-          <p class="text-sm" data-i18n="hist_p1">
-            Para os pitagóricos, toda a harmonia do universo repousava sobre a afirmação de que <em>"tudo é número
-              inteiro"</em>. Qualquer segmento de reta deveria ser medido através de partes inteiras comuns. Ao analisar
-            a diagonal do quadrado unitário (\(d^2 = 1^2 + 1^2 = 2\)), Hipaso de Metaponto descobriu que o lado e a
-            diagonal são incomensuráveis. A ausência de uma fração comum provocou a primeira grande crise nos
-            fundamentos matemáticos.
-          </p>
-        </div>
-
-        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
-          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500"></span>
-            <span data-i18n="hist_h2">2. A Barreira dos Polinômios e o Teorema das Raízes Racionais</span>
-          </h3>
-          <p class="text-sm" data-i18n="hist_p2">
-            Com a evolução da álgebra, a investigação passou da geometria para as equações polinomiais. O Teorema das
-            Raízes Racionais (TRR) consolidou um método finito e irrefutável: se os candidatos racionais definidos pelos
-            coeficientes inteiros não anulam a equação, qualquer raiz real encontrada é estritamente irracional
-            algébrica.
-          </p>
-        </div>
-
-        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
-          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500"></span>
-            <span data-i18n="hist_h3">3. O Teorema de Niven na Trigonometria (1956)</span>
-          </h3>
-          <p class="text-sm" data-i18n="hist_p3">
-            Ivan Niven estabeleceu a ponte definitiva entre trigonometria e teoria dos números. Seu teorema prova que,
-            se um ângulo em graus \(\theta\) é racional no intervalo fechado \([0^\circ, 90^\circ]\), os únicos casos em
-            que \(\sin(\theta)\) ou \(\cos(\theta)\) são racionais ocorrem em \(\theta \in \{0^\circ, 30^\circ,
-            90^\circ\}\). Para todos os outros ângulos com medidas racionais, a trigonometria mergulha no conjunto dos
-            irracionais.
-          </p>
-        </div>
-
-        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
-          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500"></span>
-            <span data-i18n="hist_h4">4. A Transcendência: Liouville, Hermite e Lindemann</span>
-          </h3>
-          <p class="text-sm" data-i18n="hist_p4">
-            Em 1844, Liouville construiu os primeiros números que não são raízes de nenhuma equação polinomial com
-            coeficientes inteiros (números transcendentes). Posteriormente, Charles Hermite (1873) e Ferdinand von
-            Lindemann (1882) demonstraram a transcendência de \(e\) e \(\pi\). Pelo Teorema de Lindemann-Weierstrass,
-            sabe-se também que \(\sin(x)\) é transcendente para todo \(x \neq 0\) algébrico dado em radianos.
-          </p>
-        </div>
-
-        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
-          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500"></span>
-            <span data-i18n="hist_h5">5. A Completude da Reta: Dedekind e Cantor</span>
-          </h3>
-          <p class="text-sm" data-i18n="hist_p5">
-            Richard Dedekind preencheu os "buracos" deixados pelos números racionais na reta contínua formulando os
-            <em>Cortes de Dedekind</em>. Georg Cantor comprovou que o conjunto dos racionais é enumerável
-            (\(\aleph_0\)), enquanto os irracionais são não enumeráveis (\(2^{\aleph_0}\)), demonstrando que a densidade
-            substantiva da reta real pertence aos irracionais.
-          </p>
-        </div>
+        class="lab-output bg-white dark:bg-edge-card p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-edge-border shadow-soft dark:shadow-soft-dark hidden transition-colors">
       </div>
     </section>
 
   </main>
 
-  <!-- Rodapé -->
-  <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-10 px-6 mt-20 transition-colors duration-300 dark:bg-slate-950 dark:border-slate-900">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-8 border-b border-slate-800 dark:border-slate-800/50">
-        <!-- Bloco Esquerdo: Identidade do Projeto -->
-        <div class="space-y-2">
-            <h3 class="text-slate-200 font-semibold text-sm" data-i18n="app_title">Laboratório de Números Irracionais</h3>
-            <p class="text-slate-500 max-w-sm" data-i18n="footer_desc">Ferramenta interativa de apoio acadêmico para visualização e estudo de polinômios, frações contínuas e irracionalidade numérica.</p>
+  <!-- Rodapé Escuro Neutro (em harmonia com o cabeçalho e contrastando com o miolo) -->
+  <footer class="bg-edge-bar dark:bg-edge-chrome border-t border-neutral-800 dark:border-[#363636] text-neutral-400 text-xs py-10 px-4 sm:px-6 mt-16 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-8 border-b border-neutral-800">
+      <!-- Bloco Esquerdo: Identidade do Projeto -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-md bg-blue-600 text-white font-mono text-[11px] font-bold flex items-center justify-center">&Ropf;</span>
+          <h3 class="text-white font-bold text-sm" data-i18n="app_title">Laboratório de Números Irracionais</h3>
         </div>
-        <!-- Bloco Direito: Links e Contato -->
-        <div class="flex flex-col sm:flex-row gap-6 sm:gap-12 items-start sm:items-center">
-            <div>
-                <h4 class="text-slate-300 font-medium mb-2" data-i18n="footer_contact">Contato & Repositório</h4>
-                <ul class="space-y-1.5">
-                    <li>
-                        <a href="mailto:laboratorionumerosirracionais@gmail.com" class="hover:text-blue-400 transition-colors">
-                            laboratorionumerosirracionais@gmail.com
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://github.com/Kacheetado/Laborat-rio-de-N-meros-Irracionais" target="_blank" class="hover:text-blue-400 transition-colors" data-i18n="footer_github">
-                            Repositório no GitHub
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="space-y-2">
-                <h4 class="text-slate-300 font-medium" data-i18n="footer_inst">Institucional</h4>
-                <ul class="space-y-1.5">
-                    <li>
-                        <a href="https://www.ifpb.edu.br/campus/campinagrande" target="_blank" class="hover:text-blue-400 transition-colors" data-i18n="footer_ifpb">
-                            IFPB — Campus Campina Grande
-                        </a>
-                    </li>
-                </ul>
-                <p class="text-slate-400" data-i18n="footer_interconecta">Projeto Interconecta</p>
-            </div>
+        <p class="text-neutral-400 max-w-sm leading-relaxed" data-i18n="footer_desc">
+          Ferramenta interativa de apoio acadêmico para demonstrações formais, análise de polinômios, trigonometria e logaritmos.
+        </p>
+      </div>
+
+      <!-- Bloco Direito: Links e Contato -->
+      <div class="flex flex-col sm:flex-row gap-6 sm:gap-12 items-start">
+        <div>
+          <h4 class="text-neutral-200 font-semibold mb-2" data-i18n="footer_contact">Contato &amp; Repositório</h4>
+          <ul class="space-y-1.5">
+            <li>
+              <a href="mailto:laboratorionumerosirracionais@gmail.com" class="hover:text-white transition-colors">
+                laboratorionumerosirracionais@gmail.com
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/Kacheetado/Laborat-rio-de-N-meros-Irracionais" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" data-i18n="footer_github">
+                Repositório no GitHub
+              </a>
+            </li>
+          </ul>
         </div>
+        <div class="space-y-1.5">
+          <h4 class="text-neutral-200 font-semibold mb-2" data-i18n="footer_inst">Institucional</h4>
+          <ul class="space-y-1.5">
+            <li>
+              <a href="https://www.ifpb.edu.br/campus/campinagrande" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" data-i18n="footer_ifpb">
+                IFPB — Campus Campina Grande
+              </a>
+            </li>
+          </ul>
+          <p class="text-neutral-400" data-i18n="footer_interconecta">Projeto Interconecta</p>
+        </div>
+      </div>
     </div>
-    <!-- Barra Inferior de Direitos Autorais -->
-    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center text-slate-600 gap-4">
-        <p data-i18n="footer_copyright">© 2026 Laboratório de Números Irracionais. Todos os direitos reservados.</p>
-        <div class="flex gap-4">
-        </div>
+
+    <!-- Barra Inferior -->
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center text-neutral-500 gap-3">
+      <p data-i18n="footer_copyright">© 2026 Laboratório de Números Irracionais. Todos os direitos reservados.</p>
+      <span class="font-mono text-[11px] text-neutral-500">KaTeX &middot; Nerdamer CAS &middot; PWA</span>
     </div>
   </footer>
 
@@ -798,6 +684,7 @@
     function updateThemeIcon(isDark) {
       const darkIcon = document.getElementById('theme-toggle-dark-icon');
       const lightIcon = document.getElementById('theme-toggle-light-icon');
+      if (!darkIcon || !lightIcon) return;
       if (isDark) {
         darkIcon.classList.add('hidden');
         lightIcon.classList.remove('hidden');
@@ -807,1003 +694,110 @@
       }
     }
 
-    // Inicializa ícones do tema
     document.addEventListener('DOMContentLoaded', () => {
       const isDark = document.documentElement.classList.contains('dark');
       updateThemeIcon(isDark);
     });
   </script>
 
-  <!-- DICIONÁRIO I18N COMPLETO (ou quase, sempre falta alguma traduçao) -->
   <script>
-    const i18n = {
-  pt: {
-    app_title: "Laboratório de Números Irracionais",
-    tab_tfa: "1. Verificador TFA",
-    tab_solver: "2. Solucionador de Polinômios",
-    tab_trig: "3. Funções Trigonométricas",
-    tab_log: "4. Logaritmos",
-    tab_eisenstein: "5. Critério de Eisenstein",
-    tab_fraccont: "6. Frações Contínuas",
-    tab_tabela: "7. Tabela de Notáveis",
-    tab_historia: "8. Contexto Histórico",
-
-    tfa_title: "1. Demonstração via Teorema Fundamental da Aritmética",
-    tfa_desc: "Investigue a irracionalidade de raízes \\(\\sqrt[n]{K}\\) examinando a divisibilidade e paridade dos expoentes na decomposição prima canônica. Pela unicidade do TFA, um número inteiro não admite duas fatorações distintas.",
-    tfa_lbl_index: "Índice (n ≥ 2):",
-    tfa_lbl_rad: "Radicando (K inteiro positivo):",
-    tfa_btn: "Demonstrar",
-    res_rational_int: "Resultado: Racional",
-    res_irrational_proven: "Resultado: Irracional",
-    tfa_step1: "1. Decomposição Canônica em Primos (TFA):",
-    tfa_perf_power: "Todos os expoentes dos fatores primos são múltiplos exatos do índice {n}. Portanto, {k} é uma potência perfeita.",
-    tfa_odd_obs: "Observe o fator primo <strong>{p}</strong>: seu expoente é <strong>{exp}</strong>, que <strong>não é divisível por {n}</strong>.",
-    tfa_step2: "2. Estrutura da Demonstração por Redução ao Absurdo:",
-    tfa_suppose: "Suponha que \\(\\sqrt[{n}]{{{k}}}\\) seja racional irredutível \\(p/q\\) com \\(\\text{mdc}(p,q)=1\\):",
-    tfa_step3: "3. Confronto da Divisibilidade dos Expoentes:",
-    tfa_left_exp: "No membro esquerdo (\\(p^{{{n}}}\\)), o expoente de todo fator primo é necessariamente um múltiplo de {n}.",
-    tfa_right_exp: "No membro direito (\\({k} \\cdot q^{{{n}}}\\)), o fator primo <strong>{p}</strong> comparece em \\(q^{{{n}}}\\) com expoente múltiplo de {n}, somado a {exp}. Logo, seu expoente total não é múltiplo de {n}.",
-    tfa_contradiction_title: "Contradição com o TFA:",
-    tfa_contradiction_desc: "Pela unicidade da fatoração em primos, um número inteiro não pode admitir duas contagens de fatores distintas. Logo, \\(p^{{{n}}} = {k}q^{{{n}}}\\) não possui soluções inteiras com \\(q > 0\\).",
-    tfa_conclusion: "Conclusão: \\(\\sqrt[{n}]{{{k}}}\\) é irracional.",
-
-    solver_title: "2. Solucionador de Polinômios",
-    solver_desc: "Insira qualquer polinômio com coeficientes inteiros \\(P(x) = a_n x^n + \\dots + a_1 x + a_0\\). O algoritmo encontra todos os candidatos racionais \\(\\pm \\frac{p}{q}\\) pelo TRR, fatora por Briot-Ruffini, extrai as raízes racionais e isola as raízes irracionais remanescentes.",
-    quick_ex: "Exemplos rápidos:",
-    solver_lbl_poly: "Polinômio P(x):",
-    solver_btn: "Solucionar Passo a Passo",
-    solver_calc_title: "Cálculo Simbólico (Polinômio P(x))",
-    solver_rem_complex_roots: "Raízes Restantes (Irracionais e Complexas):",
-    solver_girard_title: "Relações de Girard",
-    solver_girard_sum: "Soma das raízes (\\(S\\)): ",
-    solver_girard_prod: "Produto das raízes (\\(P\\)): ",
-    solver_geom_title: "Geometria da Parábola (Grau 2)",
-    solver_geom_concav: "Concavidade:",
-    solver_geom_up: "Voltada para cima",
-    solver_geom_down: "Voltada para baixo",
-    solver_geom_vertex: "Vértice",
-    solver_geom_min: "Ponto de Mínimo",
-    solver_geom_max: "Ponto de Máximo",
-    solver_err_invalid: "Polinômio inválido. Verifique a sintaxe.",
-    solver_cartesian_title: "Visualização Cartesiana do Polinômio P(x) e Raízes",
-    solver_complex_title: "Plano Complexo (Argand-Gauss) - Distribuição das Raízes",
-    solver_res_title: "Solução Completa da Equação Polinomial",
-    solver_badge_has_irrat: "Contém Raízes Irracionais",
-    solver_badge_only_rat: "Apenas Raízes Racionais",
-    solver_poly_lbl: "Polinômio:",
-    solver_deg_lbl: "Grau:",
-    solver_zero_root: "O termo independente é 0. Logo, \\(x = 0\\) é raiz racional imediata.",
-    solver_cand_intro: "<strong>Candidatos pelo TRR:</strong> Divisores de \\(a_0 = {a0}\\) sobre divisores de \\(a_n = {an}\\):",
-    solver_cand_tested: "candidatos testados",
-    solver_quadratic_rem: "Após divisão sintética (Briot-Ruffini), resta a equação quadrática:",
-    solver_disc: "Discriminante:",
-    solver_irrat_delta: "Como \\(\\Delta = {delta}\\) não é quadrado perfeito, as raízes reais de \\(Q(x)\\) são <strong>estritamente irracionais algébricas</strong>.",
-    solver_complex_roots: "Como \\(\\Delta < 0\\), as raízes restantes pertencem a \\(\\mathbb{C} \\setminus \\mathbb{R}\\) (complexas conjugadas).",
-    solver_no_rat_roots: "Nenhum candidato do TRR zerou o polinômio. Logo, <strong>o polinômio não possui raízes racionais</strong>.",
-    solver_all_real_irrat: "Pelo Teorema das Raízes Racionais, todas as raízes reais existentes são <strong>irracionais algébricas</strong>.",
-    solver_rat_roots_found: "Raízes Racionais Encontradas (\\(\\mathbb{Q}\\)):",
-    solver_irrat_roots_found: "Raízes Irracionais Algébricas (\\(\\mathbb{R} \\setminus \\mathbb{Q}\\)):",
-    solver_no_real_roots: "Nenhuma raiz real encontrada no corpo avaliado.",
-
-    trig_title: "3. Funções Trigonométricas",
-    trig_desc: "Investigue a irracionalidade dos valores trigonométricos. De acordo com o Teorema de Niven, para ângulos racionais \\(\\theta \\in [0^\\circ, 90^\\circ]\\), os únicos casos em que \\(\\sin(\\theta)\\) ou \\(\\cos(\\theta)\\) são racionais ocorrem em \\(\\theta \\in \\{0^\\circ, 30^\\circ, 90^\\circ\\}\\). Todos os outros geram valores irracionais.",
-    trig_shortcuts: "Atalhos didáticos:",
-    trig_lbl_func: "Função:",
-    trig_lbl_angle: "Ângulo em Graus (°):",
-    trig_btn: "Analisar Racionalidade",
-    opt_sin: "Seno",
-    opt_cos: "Cosseno",
-    opt_tan: "Tangente",
-    opt_sec: "Secante",
-    opt_csc: "Cossecante",
-    opt_cot: "Cotangente",
-    trig_num_title: "Cálculo Numérico",
-    trig_num_badge: "Valor Aproximado",
-    trig_dec_val: "Valor Decimal:",
-    trig_rad_val: "Ângulo em Radianos:",
-    trig_exact_title: "Valor Algébrico Exato",
-    trig_exact_badge: "Ângulo Notável",
-    trig_undef_title: "Indefinição Matemática",
-    trig_undef_badge: "Assíntota Vertical",
-    trig_undef_desc: "O valor de \\({funcName}({angle}^\\circ)\\) não está definido nos números reais.",
-    trig_res_irrat: "Resultado: Irracional Algébrico Comprovado",
-    trig_res_rat_notable: "Resultado: Racional Notável",
-    trig_res_niven_irrat: "Resultado: Irracional Comprovado (Teorema de Niven)",
-    trig_triple_arc: "1. Conexão Algébrica via Fórmula do Arco Triplo:",
-    trig_chebyshev_sub: "Como \\(3 \\times {angle}^\\circ = 60^\\circ\\) e \\(\\cos(60^\\circ) = \\frac{1}{2}\\), chamando \\(x = \\cos({angle}^\\circ)\\):",
-    trig_trr_filter: "3. Filtro pelo Teorema das Raízes Racionais (TRR):",
-    trig_trr_cand_lbl: "Para o polinômio \\(P(x) = 8x^3 - 6x - 1\\), os únicos candidatos racionais possíveis são:",
-    trig_trr_none: "Testando cada candidato: nenhum anula o polinômio (\\(P(x) \\neq 0\\) para todos).",
-    trig_chebyshev_concl: "<strong>Conclusão:</strong> O polinômio \\(8x^3 - 6x - 1\\) não tem raízes racionais. Como \\(\\cos({angle}^\\circ)\\) é sua raiz real, conclui-se que <strong>\\(\\cos({angle}^\\circ)\\) é estritamente irracional algébrico</strong>. Este mesmo fato prova geometricamente a <em>impossibilidade da trissecção do ângulo de 60° com régua e compasso</em>!",
-    trig_niven_quote: "\"Para qualquer ângulo \\(\\theta\\) tal que \\(\\frac{\\theta}{\\pi} \\in \\mathbb{Q}\\), os únicos valores de \\(\\sin(\\theta)\\) ou \\(\\cos(\\theta)\\) que são racionais são \\(0, \\pm \\frac{1}{2}\\) e \\(\\pm 1\\).\"",
-    trig_niven_concl: "Como o ângulo <strong>{angle}°</strong> é racional em graus, mas o resultado <strong>{val}</strong> não pertence a \\(\\{0, \\pm 1/2, \\pm 1\\}\\), o Teorema de Niven garante que o valor é <strong>estritamente irracional</strong>.",
-    
-    trig_alt_title: "Representações Alternativas",
-    trig_alt_euler: "Representação Exponencial:",
-    trig_alt_taylor: "Série de Taylor:",
-    trig_analyt_title: "Análise Analítica",
-    trig_analyt_deriv: "Derivada no ponto \\(\\theta\\):",
-    trig_analyt_int: "Integral Indefinida:",
-
-    log_title: "4. Demonstração de Irracionalidade de Logaritmos",
-    log_desc: "Verifique a irracionalidade de \\(\\log_b(a)\\). Se o logaritmo for igual a uma fração racional \\(p/q\\), então \\(b^p = a^q\\). Pelo Teorema Fundamental da Aritmética, isso exige que a base e o logaritmando compartilhem os mesmos fatores primos em proporções exatas.",
-    log_lbl_base: "Base (b ≥ 2):",
-    log_lbl_arg: "Logaritmando (a ≥ 1):",
-    log_btn: "Analisar",
-    
-    log_res_rat: "Resultado: Racional",
-    log_res_irrat: "Resultado: Irracional",
-    log_step1: "1. Suposição de Racionalidade:",
-    log_step1_desc: "Suponha por absurdo que \\(\\log_{b}(a)\\) seja um número racional \\(\\frac{p}{q}\\), com \\(p, q \\in \\mathbb{Z}^*\\) e \\(\\text{mdc}(p,q)=1\\).",
-    log_step2: "2. Conversão para Forma Exponencial:",
-    log_step2_desc: "Pela definição fundamental de logaritmo, temos: \\(b^{\\frac{p}{q}} = a \\implies b^p = a^q\\).",
-    log_step3: "3. Decomposição Canônica (TFA):",
-    log_step3_desc: "Aplicando o Teorema Fundamental da Aritmética na base e no logaritmando:",
-    log_step4: "4. Análise de Fatores Primos:",
-    log_step4_irrat: "Para que a igualdade \\(b^p = a^q\\) se sustente, as bases primeiramente deveriam compartilhar exatamente os mesmos fatores primos. Como existem fatores primos incompatíveis (ex: {diff}), a igualdade é impossível. Logo, o logaritmo é estritamente irracional.",
-    log_step4_rat: "A base e o logaritmando são potências de uma mesma raiz base, permitindo a igualdade das proporções.",
-
-    eisen_title: "5. Critério de Irredutibilidade de Eisenstein",
-    eisen_desc: "Ferramenta avançada de Álgebra Abstrata: Se existir um primo \\(p\\) tal que \\(p \\mid a_i\\) para todo \\(i < n\\), \\(p \\nmid a_n\\) e \\(p^2 \\nmid a_0\\), o polinômio é irredutível sobre \\(\\mathbb{Q}\\). Consequentemente, para graus \\(n \\ge 2\\), nenhuma de suas raízes pode ser racional!",
-    eisen_btn: "Testar Primos",
-    eisen_sat_title: "Critério Satisfeito: Polinômio Irredutível sobre \\(\\mathbb{Q}\\)",
-    eisen_sat_desc: "O Critério de Eisenstein foi satisfeito com o número primo <strong>\\(p = {p}\\)</strong>:",
-    eisen_c1: "\\({p} \\mid a_i\\) para todo \\(i < {n}\\) (divide todos os coeficientes exceto o líder).",
-    eisen_c2: "\\({p} \\nmid a_{{{n}}} = {an}\\) (não divide o coeficiente líder).",
-    eisen_c3: "\\({p}^2 = {p2} \\nmid a_0 = {a0}\\) (seu quadrado não divide o termo independente).",
-    eisen_concl: "<strong>Teorema de Irredutibilidade:</strong> \\(P(x)\\) não pode ser fatorado em \\(\\mathbb{Q}\\). Como o grau é {n} ≥ 2, <strong>todas as suas raízes reais são estritamente irracionais algébricas</strong>.",
-    eisen_inconc_title: "Critério Inconclusivo para os Primeiros Primos",
-    eisen_inconc_desc: "Nenhum dos primos testados satisfez simultaneamente as 3 condições de Eisenstein. Utilize a aba 2 (Solucionador TRR) para investigar as raízes.",
-
-    cf_title: "Reconhecimento Construtivo via Frações Contínuas Simples",
-    cf_desc: "Diferente da expansão decimal finita, a expansão em fração contínua de qualquer número racional sempre termina, enquanto a de um irracional é estritamente infinita. Em particular, irracionais quadráticos produzem expansões periódicas: \\([a_0; \\overline{a_1, a_2, \\dots, a_k}]\\).",
-    cf_lbl_rad: "Raiz Quadrada \\(\\sqrt{N}\\) (N não quadrado):",
-    cf_btn: "Expandir Fração",
-    cf_expr_title: "Aproximações Fracionárias de Constantes",
-    cf_expr_desc: "Gere convergentes racionais para expressões, constantes transcendentais ou trigonométricas.",
-    cf_expr_lbl: "Expressão:",
-    cf_expr_btn: "Gerar Convergentes",
-    cf_res_title: "Expansão em Fração Contínua Periódica",
-    cf_badge: "Irracional Quadrático",
-    cf_lagrange: "Pelo Teorema de Lagrange, a expansão em fração contínua de um número real é periódica se, e somente se, o número é um <strong>irracional quadrático</strong>.",
-    cf_convergents_lbl: "2. Melhores Aproximações Racionais (Convergentes):",
-    cf_diff_rat: "<strong>Diferença Fundamental com os Racionais:</strong> Um número racional sempre gera uma fração contínua finita. O fato de \\(\\sqrt{{{N}}}\\) gerar um ciclo infinito comprova categoricamente sua irracionalidade.",
-
-    /* Híbrido, Erros e Ferramentas */
-    hybrid_title: "Modo de Análise Analítica",
-    hybrid_badge: "Função de \\(\\mathbb{R}\\) em \\(\\mathbb{C}\\)",
-    hybrid_desc: "O Teorema das Raízes Racionais (TRR) requer polinômios com coeficientes estritamente inteiros. Para preservar o rigor da expressão, o laboratório ativou o motor de Análise Real.",
-    hybrid_func_lbl: "Função Analisada:",
-    hybrid_deriv_lbl: "Derivada:",
-    hybrid_int_lbl: "Integral Indefinida:",
-    hybrid_error: "Erro ao compilar função para análise.",
-    err_invalid_expr: "Expressão inválida. Utilize formatação em inglês (ex: pi, e, sin(1), sqrt(2)).",
-    err_syntax: "Erro de sintaxe algébrica.",
-
-    /* Placeholders das Caixas de Texto */
-    cf_expr_placeholder: "ex: pi, e, sin(1), sqrt(2)/2",
-    solver_poly_placeholder: "ex: x^2 - 2, 8x^3 - 6x - 1",
-    placeholder_idx: "ex: 2, 3, 4...",
-    placeholder_rad: "ex: 2, 3, 5...",
-    placeholder_base: "ex: 2, 10...",
-    placeholder_arg: "ex: 3, 5, 10...",
-    placeholder_angle: "ex: 30, 45, 60...",
-
-    /* Gráficos */
-    chart_title_poly: "Gráfico do Polinômio",
-    chart_title_trig: "Gráfico Trigonométrico",
-    chart_xaxis: "Eixo X (Reais)",
-    chart_yaxis: "Eixo Y (Reais)",
-    chart_legend_poly: "Função P(x)",
-    chart_legend_roots: "Raízes Reais",
-    chart_complex_real: "Eixo Real (Re)",
-    chart_complex_imag: "Eixo Imaginário (Im)",
-    chart_complex_legend: "Raízes Complexas",
-
-    tabela_title: "Tabela de Constantes e Irracionais Notáveis",
-    tabela_desc: "Diferenciação fundamental entre irracionais algébricos (raízes de equações com coeficientes inteiros) e transcendentes.",
-    th_sym: "Símbolo",
-    th_name: "Nome / Origem",
-    th_val: "Valor Decimal Aproximado",
-    th_class: "Classificação",
-    th_poly: "Polinômio Minimal / Prova",
-    tag_algebraic: "Algébrico",
-    tag_transcendent: "Transcendente",
-    tag_irrational: "Irracional",
-    row_sqrt2_name: "Constante de Pitágoras",
-    row_sqrt3_name: "Constante de Teodoro",
-    row_phi_name: "Número de Ouro",
-    row_pi_name: "Pi (Razão perímetro/diâmetro)",
-    row_pi_proof: "Provado por Lindemann (1882)",
-    row_e_name: "Número de Euler",
-    row_e_proof: "Provado por Hermite (1873)",
-    row_ln2_name: "Logaritmo natural de 2",
-    row_zeta_name: "Constante de Apéry",
-    row_zeta_proof: "Provado por Apéry (1979)",
-    row_delos_name: "Constante de Delos",
-
-    hist_title: "A Evolução Histórica e Epistemológica dos Irracionais",
-    hist_subtitle: "Da crise da incomensurabilidade grega à formalização analítica de Dedekind.",
-    hist_h1: "1. O Colapso Pitagórico e a Incomensurabilidade (séc. V a.C.)",
-    hist_p1: "Para os pitagóricos, toda a harmonia repousava sobre a afirmação de que 'tudo é número inteiro'. Ao analisar a diagonal do quadrado (\\(d^2 = 1^2 + 1^2 = 2\\)), Hipaso descobriu que o lado e a diagonal são incomensuráveis.",
-    hist_h2: "2. A Barreira dos Polinômios e o TRR",
-    hist_p2: "O Teorema das Raízes Racionais consolidou um método finito: se os candidatos racionais não anulam a equação, qualquer raiz real encontrada é irracional algébrica.",
-    hist_h3: "3. O Teorema de Niven na Trigonometria",
-    hist_p3: "Niven provou que, se um ângulo em graus é racional, os únicos casos em que o seno ou cosseno são racionais ocorrem em 0°, 30° e 90°.",
-    hist_h4: "4. A Transcendência: Liouville, Hermite e Lindemann",
-    hist_p4: "Liouville (1844) construiu os primeiros transcendentes. Hermite (1873) e Lindemann (1882) demonstraram a transcendência de e e π.",
-    hist_h5: "5. A Completude da Reta: Dedekind e Cantor",
-    hist_p5: "Dedekind formulou os Cortes. Cantor comprovou que os racionais são enumeráveis enquanto os irracionais são não enumeráveis.",
-
-    footer_desc: "Ferramenta interativa de apoio acadêmico para visualização e estudo da irracionalidade numérica.",
-    footer_contact: "Contato & Repositório",
-    footer_github: "Repositório no GitHub",
-    footer_inst: "Institucional",
-    footer_ifpb: "IFPB — Campus Campina Grande",
-    footer_interconecta: "Projeto Interconecta",
-    footer_copyright: "© 2026 Laboratório de Números Irracionais. Todos os direitos reservados.",
-  },
-
-  en: {
-    app_title: "Irrational Numbers Laboratory",
-    tab_tfa: "1. FTA Verifier",
-    tab_solver: "2. Polynomial Solver",
-    tab_trig: "3. Trigonometric Functions",
-    tab_log: "4. Logarithms",
-    tab_eisenstein: "5. Eisenstein's Criterion",
-    tab_fraccont: "6. Continued Fractions",
-    tab_tabela: "7. Table of Constants",
-    tab_historia: "8. Historical Context",
-
-    tfa_title: "1. Proof via Fundamental Theorem of Arithmetic",
-    tfa_desc: "Investigate the irrationality of roots \\(\\sqrt[n]{K}\\) by examining the divisibility and parity of exponents in canonical prime factorization. By FTA uniqueness, an integer cannot have two distinct prime factorizations.",
-    tfa_lbl_index: "Index (n ≥ 2):",
-    tfa_lbl_rad: "Radicand (Positive integer K):",
-    tfa_btn: "Prove",
-    res_rational_int: "Result: Rational",
-    res_irrational_proven: "Result: Irrational",
-    tfa_step1: "1. Canonical Prime Factorization (FTA):",
-    tfa_perf_power: "All prime factor exponents are exact multiples of index {n}. Therefore, {k} is an exact perfect power.",
-    tfa_odd_obs: "Notice prime factor <strong>{p}</strong>: its exponent is <strong>{exp}</strong>, which is <strong>not divisible by {n}</strong>.",
-    tfa_step2: "2. Proof Structure by Contradiction (Reductio ad Absurdum):",
-    tfa_suppose: "Suppose \\(\\sqrt[{n}]{{{k}}}\\) is an irreducible rational fraction \\(p/q\\) with \\(\\gcd(p,q)=1\\):",
-    tfa_step3: "3. Exponent Divisibility Conflict:",
-    tfa_left_exp: "On the left-hand side (\\(p^{{{n}}}\\)), the exponent of every prime factor is strictly a multiple of {n}.",
-    tfa_right_exp: "On the right-hand side (\\({k} \\cdot q^{{{n}}}\\)), prime factor <strong>{p}</strong> appears in \\(q^{{{n}}}\\) with an exponent multiple of {n}, plus {exp}. Hence its total exponent is not a multiple of {n}.",
-    tfa_contradiction_title: "Contradiction with FTA:",
-    tfa_contradiction_desc: "By the uniqueness of prime factorization, an integer cannot have two distinct prime factor counts. Thus \\(p^{{{n}}} = {k}q^{{{n}}}\\) has no integer solutions with \\(q > 0\\).",
-    tfa_conclusion: "Conclusion: \\(\\sqrt[{n}]{{{k}}}\\) is irrational.",
-
-    solver_title: "2. Polynomial Solver",
-    solver_desc: "Enter any polynomial with integer coefficients \\(P(x) = a_n x^n + \\dots + a_1 x + a_0\\). The algorithm tests all rational candidates \\(\\pm \\frac{p}{q}\\) via RRT, factors using Briot-Ruffini, extracts rational roots, and isolates the remaining irrational roots.",
-    quick_ex: "Quick examples:",
-    solver_lbl_poly: "Polynomial P(x):",
-    solver_btn: "Solve Step-by-Step",
-    solver_calc_title: "Symbolic Calculus (Polynomial P(x))",
-    solver_rem_complex_roots: "Remaining Roots (Irrational and Complex):",
-    solver_girard_title: "Vieta's Formulas",
-    solver_girard_sum: "Sum of roots (\\(S\\)): ",
-    solver_girard_prod: "Product of roots (\\(P\\)): ",
-    solver_geom_title: "Parabola Geometry (Degree 2)",
-    solver_geom_concav: "Concavity:",
-    solver_geom_up: "Upwards",
-    solver_geom_down: "Downwards",
-    solver_geom_vertex: "Vertex",
-    solver_geom_min: "Minimum Point",
-    solver_geom_max: "Maximum Point",
-    solver_err_invalid: "Invalid polynomial. Check syntax.",
-    solver_cartesian_title: "Cartesian Visualization of Polynomial P(x) and Roots",
-    solver_complex_title: "Complex Plane (Argand-Gauss) - Root Distribution",
-    solver_res_title: "Complete Solution of the Polynomial Equation",
-    solver_badge_has_irrat: "Contains Irrational Roots",
-    solver_badge_only_rat: "Only Rational Roots",
-    solver_poly_lbl: "Polynomial:",
-    solver_deg_lbl: "Degree:",
-    solver_zero_root: "The constant term is 0. Therefore, \\(x = 0\\) is an immediate rational root.",
-    solver_cand_intro: "<strong>Candidates via RRT:</strong> Divisors of \\(a_0 = {a0}\\) over divisors of \\(a_n = {an}\\):",
-    solver_cand_tested: "candidates tested",
-    solver_quadratic_rem: "After synthetic division (Briot-Ruffini), the quadratic equation remains:",
-    solver_disc: "Discriminant:",
-    solver_irrat_delta: "Since \\(\\Delta = {delta}\\) is not a perfect square, the real roots of \\(Q(x)\\) are <strong>strictly algebraic irrationals</strong>.",
-    solver_complex_roots: "Since \\(\\Delta < 0\\), the remaining roots belong to \\(\\mathbb{C} \\setminus \\mathbb{R}\\) (complex conjugates).",
-    solver_no_rat_roots: "No RRT candidate annulled the polynomial. Therefore, <strong>the polynomial has no rational roots</strong>.",
-    solver_all_real_irrat: "By the Rational Root Theorem, all existing real roots are <strong>algebraic irrationals</strong>.",
-    solver_rat_roots_found: "Rational Roots Found (\\(\\mathbb{Q}\\)):",
-    solver_irrat_roots_found: "Algebraic Irrational Roots (\\(\\mathbb{R} \\setminus \\mathbb{Q}\\)):",
-    solver_no_real_roots: "No real roots found in the evaluated domain.",
-
-    trig_title: "3. Trigonometric Functions",
-    trig_desc: "Investigate the irrationality of trigonometric values. According to Niven's Theorem, for rational angles \\(\\theta \\in [0^\\circ, 90^\\circ]\\), the only cases where \\(\\sin(\\theta)\\) or \\(\\cos(\\theta)\\) are rational occur at \\(\\theta \\in \\{0^\\circ, 30^\\circ, 90^\\circ\\}\\). All other angles produce irrational values.",
-    trig_shortcuts: "Didactic shortcuts:",
-    trig_lbl_func: "Function:",
-    trig_lbl_angle: "Angle in Degrees (°):",
-    trig_btn: "Analyze Rationality",
-    opt_sin: "Sine",
-    opt_cos: "Cosine",
-    opt_tan: "Tangent",
-    opt_sec: "Secant",
-    opt_csc: "Cosecant",
-    opt_cot: "Cotangent",
-    trig_num_title: "Numerical Calculation",
-    trig_num_badge: "Approximate Value",
-    trig_dec_val: "Decimal Value:",
-    trig_rad_val: "Angle in Radians:",
-    trig_exact_title: "Exact Algebraic Value",
-    trig_exact_badge: "Notable Angle",
-    trig_undef_title: "Mathematical Undefinedness",
-    trig_undef_badge: "Vertical Asymptote",
-    trig_undef_desc: "The value of \\({funcName}({angle}^\\circ)\\) is undefined in real numbers.",
-    trig_res_irrat: "Result: Proven Algebraic Irrational",
-    trig_res_rat_notable: "Result: Notable Rational Value",
-    trig_res_niven_irrat: "Result: Irrational Proven (Niven's Theorem)",
-    trig_triple_arc: "1. Algebraic Connection via Triple-Angle Formula:",
-    trig_chebyshev_sub: "Since \\(3 \\times {angle}^\\circ = 60^\\circ\\) and \\(\\cos(60^\\circ) = \\frac{1}{2}\\), setting \\(x = \\cos({angle}^\\circ)\\):",
-    trig_trr_filter: "3. Rational Root Theorem (RRT) Filter:",
-    trig_trr_cand_lbl: "For polynomial \\(P(x) = 8x^3 - 6x - 1\\), the only possible rational candidates are:",
-    trig_trr_none: "Testing each candidate: none vanishes the polynomial (\\(P(x) \\neq 0\\) for all).",
-    trig_chebyshev_concl: "<strong>Conclusion:</strong> \\(8x^3 - 6x - 1\\) has no rational roots. Since \\(\\cos({angle}^\\circ)\\) is its real root, <strong>\\(\\cos({angle}^\\circ)\\) is strictly an algebraic irrational</strong>. This also proves the <em>impossibility of trisecting a 60° angle with straightedge and compass</em>!",
-    trig_niven_quote: "\"For any angle \\(\\theta\\) such that \\(\\frac{\\theta}{\\pi} \\in \\mathbb{Q}\\), the only values of \\(\\sin(\\theta)\\) or \\(\\cos(\\theta)\\) that are rational are \\(0, \\pm \\frac{1}{2}\\), and \\(\\pm 1\\).\"",
-    trig_niven_concl: "Since <strong>{angle}°</strong> is rational in degrees, but the evaluated result <strong>{val}</strong> does not belong to \\(\\{0, \\pm 1/2, \\pm 1\\}\\), Niven's Theorem proves the value is <strong>strictly irrational</strong>.",
-    
-    trig_alt_title: "Alternative Representations",
-    trig_alt_euler: "Exponential Representation (Euler's Formula):",
-    trig_alt_taylor: "Taylor/Maclaurin Series:",
-    trig_analyt_title: "Analytical Analysis (Calculus)",
-    trig_analyt_deriv: "Derivative at point \\(\\theta\\):",
-    trig_analyt_int: "Indefinite Integral:",
-
-    log_title: "4. Logarithm Irrationality Proof",
-    log_desc: "Verify the irrationality of \\(\\log_b(a)\\). If the logarithm is equal to a rational fraction \\(p/q\\), then \\(b^p = a^q\\). By the Fundamental Theorem of Arithmetic, this requires the base and argument to share the exact same prime factors in exact proportions.",
-    log_lbl_base: "Base (b ≥ 2):",
-    log_lbl_arg: "Argument (a ≥ 1):",
-    log_btn: "Analyze",
-    log_res_rat: "Result: Rational",
-    log_res_irrat: "Result: Irrational",
-    log_step1: "1. Assumption of Rationality:",
-    log_step1_desc: "Suppose by contradiction that \\(\\log_{b}(a)\\) is a rational number \\(\\frac{p}{q}\\), with \\(p, q \\in \\mathbb{Z}^*\\) and \\(\\gcd(p,q)=1\\).",
-    log_step2: "2. Conversion to Exponential Form:",
-    log_step2_desc: "By the fundamental definition of logarithms: \\(b^{\\frac{p}{q}} = a \\implies b^p = a^q\\).",
-    log_step3: "3. Canonical Factorization (FTA):",
-    log_step3_desc: "Applying the Fundamental Theorem of Arithmetic to the base and the argument:",
-    log_step4: "4. Prime Factor Analysis:",
-    log_step4_irrat: "For the equality \\(b^p = a^q\\) to hold, both sides must share exactly the same prime factors. Since there are incompatible prime factors (e.g., {diff}), the equality is impossible. Therefore, the logarithm is strictly irrational.",
-    log_step4_rat: "The base and the argument are powers of the same root base, allowing the proportions to be equal.",
-
-    eisen_title: "5. Eisenstein's Irreducibility Criterion",
-    eisen_desc: "Advanced Abstract Algebra tool: If there is a prime \\(p\\) such that \\(p \\mid a_i\\) for all \\(i < n\\), \\(p \\nmid a_n\\), and \\(p^2 \\nmid a_0\\), the polynomial is irreducible over \\(\\mathbb{Q}\\). Consequently, for degree \\(n \\ge 2\\), none of its roots can be rational!",
-    eisen_btn: "Test Primes",
-    eisen_sat_title: "Criterion Satisfied: Irreducible Polynomial over \\(\\mathbb{Q}\\)",
-    eisen_sat_desc: "Eisenstein's Criterion was satisfied with prime number <strong>\\(p = {p}\\)</strong>:",
-    eisen_c1: "\\({p} \\mid a_i\\) for all \\(i < {n}\\) (divides all non-leading coefficients).",
-    eisen_c2: "\\({p} \\nmid a_{{{n}}} = {an}\\) (does not divide leading coefficient).",
-    eisen_c3: "\\({p}^2 = {p2} \\nmid a_0 = {a0}\\) (its square does not divide constant term).",
-    eisen_concl: "<strong>Irreducibility Theorem:</strong> \\(P(x)\\) cannot be factored over \\(\\mathbb{Q}\\). Since degree is {n} ≥ 2, <strong>all its real roots are strictly algebraic irrationals</strong>.",
-    eisen_inconc_title: "Criterion Inconclusive for First Primes",
-    eisen_inconc_desc: "None of the tested primes satisfied all 3 conditions. Use Tab 2 (RRT Solver) to test rational roots exhaustively.",
-
-    cf_title: "Constructive Recognition via Simple Continued Fractions",
-    cf_desc: "Unlike finite decimal expansions, the continued fraction expansion of any rational number always terminates, whereas for an irrational number it is strictly infinite. Quadratic irrationals produce periodic expansions: \\([a_0; \\overline{a_1, a_2, \\dots, a_k}]\\).",
-    cf_lbl_rad: "Square Root \\(\\sqrt{N}\\) (non-square N):",
-    cf_btn: "Expand Fraction",
-    cf_expr_title: "Fractional Approximations of Constants",
-    cf_expr_desc: "Generate rational convergents for expressions, transcendental or trigonometric constants.",
-    cf_expr_lbl: "Expression:",
-    cf_expr_btn: "Generate Convergents",
-    cf_res_title: "Periodic Continued Fraction Expansion",
-    cf_badge: "Quadratic Irrational",
-    cf_lagrange: "By Lagrange's Theorem, the continued fraction expansion of a real number is periodic if and only if it is a <strong>quadratic irrational</strong>.",
-    cf_convergents_lbl: "2. Best Rational Approximations (Convergents):",
-    cf_diff_rat: "<strong>Fundamental Difference with Rationals:</strong> A rational number always terminates in a finite continued fraction. The fact that \\(\\sqrt{{{N}}}\\) generates an infinite cycle categorially proves its irrationality.",
-
-    hybrid_title: "Analytical Analysis Mode",
-    hybrid_badge: "Function from \\(\\mathbb{R}\\) to \\(\\mathbb{C}\\)",
-    hybrid_desc: "The RRT requires integer coefficients. To preserve absolute rigor without decimals, Real Analysis was activated.",
-    hybrid_func_lbl: "Analyzed Function:",
-    hybrid_deriv_lbl: "Derivative:",
-    hybrid_int_lbl: "Indefinite Integral:",
-    hybrid_error: "Error compiling function for analysis.",
-    err_invalid_expr: "Invalid expression. Use English formatting (e.g., pi, e, sin(1)).",
-    err_syntax: "Algebraic syntax error.",
-
-    /* Placeholders for Textboxes */
-    cf_expr_placeholder: "e.g., pi, e, sin(1), sqrt(2)/2",
-    solver_poly_placeholder: "e.g., x^2 - 2, 8x^3 - 6x - 1",
-    placeholder_idx: "e.g., 2, 3, 4...",
-    placeholder_rad: "e.g., 2, 3, 5...",
-    placeholder_base: "e.g., 2, 10...",
-    placeholder_arg: "e.g., 3, 5, 10...",
-    placeholder_angle: "e.g., 30, 45, 60...",
-
-    /* Charts */
-    chart_title_poly: "Polynomial Graph",
-    chart_title_trig: "Trigonometric Graph",
-    chart_xaxis: "X Axis (Reals)",
-    chart_yaxis: "Y Axis (Reals)",
-    chart_legend_poly: "Function P(x)",
-    chart_legend_roots: "Real Roots",
-    chart_complex_real: "Real Axis (Re)",
-    chart_complex_imag: "Imaginary Axis (Im)",
-    chart_complex_legend: "Complex Roots",
-
-    tabela_title: "Table of Constants & Notable Irrationals",
-    tabela_desc: "Fundamental distinction between algebraic irrationals and transcendental numbers.",
-    th_sym: "Symbol",
-    th_name: "Name / Origin",
-    th_val: "Approximate Decimal Value",
-    th_class: "Classification",
-    th_poly: "Minimal Polynomial / Proof",
-    tag_algebraic: "Algebraic",
-    tag_transcendent: "Transcendental",
-    tag_irrational: "Irrational",
-    row_sqrt2_name: "Pythagoras' Constant",
-    row_sqrt3_name: "Theodorus' Constant",
-    row_phi_name: "Golden Ratio",
-    row_pi_name: "Pi (Circumference-to-diameter ratio)",
-    row_pi_proof: "Proven by Lindemann (1882)",
-    row_e_name: "Euler's Number",
-    row_e_proof: "Proven by Hermite (1873)",
-    row_ln2_name: "Natural logarithm of 2",
-    row_zeta_name: "Apéry's Constant",
-    row_zeta_proof: "Proven by Apéry (1979)",
-    row_delos_name: "Delian Constant",
-
-    hist_title: "Historical and Epistemological Evolution of Irrationals",
-    hist_subtitle: "From the Pythagorean crisis to the formalization of Dedekind.",
-    hist_h1: "1. The Pythagorean Collapse (5th century BC)",
-    hist_p1: "Hippasus discovered that the side and diagonal of a unit square are incommensurables.",
-    hist_h2: "2. The Polynomial Barrier and the RRT",
-    hist_p2: "The RRT established a definitive method to isolate algebraic irrationals.",
-    hist_h3: "3. Niven's Theorem in Trigonometry",
-    hist_p3: "Niven proved trigonometric rationality constraints for degree angles.",
-    hist_h4: "4. Transcendence: Liouville, Hermite, and Lindemann",
-    hist_p4: "Existence and proofs of transcendental numbers outside polynomial algebra.",
-    hist_h5: "5. Completeness of the Real Line",
-    hist_p5: "Dedekind cuts and Cantor's proofs on uncountability of irrationals.",
-
-    footer_desc: "Interactive academic tool for the visualization and study of numerical irrationality.",
-    footer_contact: "Contact & Repository",
-    footer_github: "GitHub Repository",
-    footer_inst: "Institutional",
-    footer_ifpb: "IFPB — Campus Campina Grande",
-    footer_interconecta: "Interconecta Project",
-    footer_copyright: "© 2026 Irrational Numbers Laboratory. All rights reserved.",
-  },
-
-  es: {
-    app_title: "Laboratorio de Números Irracionales",
-    tab_tfa: "1. Verificador TFA",
-    tab_solver: "2. Solucionador de Polinomios",
-    tab_trig: "3. Funciones Trigonométricas",
-    tab_log: "4. Logaritmos",
-    tab_eisenstein: "5. Criterio de Eisenstein",
-    tab_fraccont: "6. Fracciones Continuas",
-    tab_tabela: "7. Tabla de Notables",
-    tab_historia: "8. Contexto Histórico",
-
-    tfa_title: "1. Demostración mediante el Teorema Fundamental de la Aritmética",
-    tfa_desc: "Investigue la irracionalidad de raíces \\(\\sqrt[n]{K}\\) examinando la divisibilidad y paridad de los exponentes en la descomposición canónica en primos. Por la unicidad del TFA, un número entero no admite dos factorizaciones distintas.",
-    tfa_lbl_index: "Índice (n ≥ 2):",
-    tfa_lbl_rad: "Radicando (K entero positivo):",
-    tfa_btn: "Demostrar",
-    res_rational_int: "Resultado: Racional",
-    res_irrational_proven: "Resultado: Irracional",
-    tfa_step1: "1. Descomposición Canónica en Primos (TFA):",
-    tfa_perf_power: "Todos los exponentes de los factores primos son múltiplos exactos del índice {n}. Por lo tanto, {k} es una potencia perfecta.",
-    tfa_odd_obs: "Observe el factor primo <strong>{p}</strong>: su exponente es <strong>{exp}</strong>, que <strong>no es divisible por {n}</strong>.",
-    tfa_step2: "2. Estructura de la Demostración por Reducción al Absurdo:",
-    tfa_suppose: "Suponga que \\(\\sqrt[{n}]{{{k}}}\\) es una fracción racional irreducible \\(p/q\\) con \\(\\text{mcd}(p,q)=1\\):",
-    tfa_step3: "3. Conflicto de Divisibilidad de los Exponentes:",
-    tfa_left_exp: "En el miembro izquierdo (\\(p^{{{n}}}\\)), el exponente de cada factor primo es necesariamente un múltiplo de {n}.",
-    tfa_right_exp: "En el miembro derecho (\\({k} \\cdot q^{{{n}}}\\)), el primo <strong>{p}</strong> tiene exponente múltiplo de {n} sumado a {exp}. Por ende, no es múltiplo de {n}.",
-    tfa_contradiction_title: "Contradicción con el TFA:",
-    tfa_contradiction_desc: "Por la unicidad del TFA, un entero no puede tener dos factorizaciones distintas. \\(p^{{{n}}} = {k}q^{{{n}}}\\) no tiene soluciones enteras con \\(q > 0\\).",
-    tfa_conclusion: "Conclusión: \\(\\sqrt[{n}]{{{k}}}\\) es irracional.",
-
-    solver_title: "2. Solucionador de Polinomios",
-    solver_desc: "Ingrese cualquier polinomio con coeficientes enteros \\(P(x) = a_n x^n + \\dots + a_1 x + a_0\\). El algoritmo prueba los candidatos racionales \\(\\pm \\frac{p}{q}\\) por el TRR, factoriza mediante la regla de Briot-Ruffini, extrae las raíces racionales y aísla las raíces irracionales restantes.",
-    quick_ex: "Ejemplos rápidos:",
-    solver_lbl_poly: "Polinomio P(x):",
-    solver_btn: "Resolver Paso a Paso",
-    solver_calc_title: "Cálculo Simbólico (Polinomio P(x))",
-    solver_rem_complex_roots: "Raíces Restantes (Irracionales y Complejas):",
-    solver_girard_title: "Fórmulas de Vieta (Relaciones de Girard)",
-    solver_girard_sum: "Suma de las raíces (\\(S\\)): ",
-    solver_girard_prod: "Producto de las raíces (\\(P\\)): ",
-    solver_geom_title: "Geometría de la Parábola (Grado 2)",
-    solver_geom_concav: "Concavidad:",
-    solver_geom_up: "Hacia arriba",
-    solver_geom_down: "Hacia abajo",
-    solver_geom_vertex: "Vértice",
-    solver_geom_min: "Punto Mínimo",
-    solver_geom_max: "Punto Máximo",
-    solver_err_invalid: "Polinomio inválido. Verifique la sintaxis.",
-    solver_cartesian_title: "Visualización Cartesiana del Polinomio P(x) y Raíces",
-    solver_complex_title: "Plano Complejo (Argand-Gauss) - Distribución de las Raíces",
-    solver_res_title: "Solución Completa de la Ecuación Polinomial",
-    solver_badge_has_irrat: "Contiene Raíces Irracionales",
-    solver_badge_only_rat: "Solo Raíces Racionales",
-    solver_poly_lbl: "Polinomio:",
-    solver_deg_lbl: "Grado:",
-    solver_zero_root: "El término independiente es 0. Por lo tanto, \\(x = 0\\) es una raíz racional inmediata.",
-    solver_cand_intro: "<strong>Candidatos por el TRR:</strong> Divisores de \\(a_0 = {a0}\\) sobre divisores de \\(a_n = {an}\\):",
-    solver_cand_tested: "candidatos probados",
-    solver_quadratic_rem: "Tras la división sintética (Briot-Ruffini), queda la ecuación cuadrática:",
-    solver_disc: "Discriminante:",
-    solver_irrat_delta: "Como \\(\\Delta = {delta}\\) no es cuadrado perfecto, las raíces reales de \\(Q(x)\\) son <strong>estrictamente irracionales algebraicas</strong>.",
-    solver_complex_roots: "Como \\(\\Delta < 0\\), las raíces restantes pertenecen a \\(\\mathbb{C} \\setminus \\mathbb{R}\\) (complejas conjugadas).",
-    solver_no_rat_roots: "Ningún candidato del TRR satisfizo el polinomio. Por lo tanto, <strong>no tiene raíces racionales</strong>.",
-    solver_all_real_irrat: "Por el TRR, todas sus raíces reales existentes son <strong>irracionales algebraicas</strong>.",
-    solver_rat_roots_found: "Raíces Racionales Encontradas (\\(\\mathbb{Q}\\)):",
-    solver_irrat_roots_found: "Raíces Irracionales Algebraicas (\\(\\mathbb{R} \\setminus \\mathbb{Q}\\)):",
-    solver_no_real_roots: "No se encontraron raíces reales en el dominio evaluado.",
-
-    trig_title: "3. Funciones Trigonométricas",
-    trig_desc: "Investigue la irracionalidad de los valores trigonométricos. Según el Teorema de Niven, para ángulos racionales \\(\\theta \\in [0^\\circ, 90^\\circ]\\), los únicos casos donde \\(\\sin(\\theta)\\) o \\(\\cos(\\theta)\\) son racionales ocurren en \\(\\theta \\in \\{0^\\circ, 30^\\circ, 90^\\circ\\}\\). Todos los demás generan valores irracionales.",
-    trig_shortcuts: "Atajos didácticos:",
-    trig_lbl_func: "Función:",
-    trig_lbl_angle: "Ángulo en Grados (°):",
-    trig_btn: "Analizar Racionalidad",
-    opt_sin: "Seno",
-    opt_cos: "Coseno",
-    opt_tan: "Tangente",
-    opt_sec: "Secante",
-    opt_csc: "Cosecante",
-    opt_cot: "Cotangente",
-    trig_num_title: "Cálculo Numérico",
-    trig_num_badge: "Valor Aproximado",
-    trig_dec_val: "Valor Decimal:",
-    trig_rad_val: "Ángulo en Radianes:",
-    trig_exact_title: "Valor Algebraico Exacto",
-    trig_exact_badge: "Ángulo Notable",
-    trig_undef_title: "Indefinición Matemática",
-    trig_undef_badge: "Asíntota Vertical",
-    trig_undef_desc: "El valor de \\({funcName}({angle}^\\circ)\\) no está definido en los números reales.",
-    trig_res_irrat: "Resultado: Irracional Algebraico Demostrado",
-    trig_res_rat_notable: "Resultado: Racional Notable",
-    trig_res_niven_irrat: "Resultado: Irracional Demostrado (Teorema de Niven)",
-    trig_triple_arc: "1. Conexión Algebraica mediante Arco Triple:",
-    trig_chebyshev_sub: "Como \\(3 \\times {angle}^\\circ = 60^\\circ\\) y \\(\\cos(60^\\circ) = \\frac{1}{2}\\), definiendo \\(x = \\cos({angle}^\\circ)\\):",
-    trig_trr_filter: "3. Filtro mediante el Teorema de las Raíces Racionales (TRR):",
-    trig_trr_cand_lbl: "Para el polinomio \\(P(x) = 8x^3 - 6x - 1\\), los candidatos racionales posibles son:",
-    trig_trr_none: "Probando candidatos: ninguno anula el polinomio (\\(P(x) \\neq 0\\) para todos).",
-    trig_chebyshev_concl: "<strong>Conclusión:</strong> \\(8x^3 - 6x - 1\\) no tiene raíces racionales. Como \\(\\cos({angle}^\\circ)\\) es su raíz real, <strong>\\(\\cos({angle}^\\circ)\\) es estrictamente irracional algebraico</strong>. ¡Esto demuestra la <em>imposibilidad de trisecar el ángulo de 60° con regla y compás</em>!",
-    trig_niven_quote: "\"Para cualquier ángulo \\(\\theta\\) tal que \\(\\frac{\\theta}{\\pi} \\in \\mathbb{Q}\\), los únicos valores racionales de \\(\\sin(\\theta)\\) o \\(\\cos(\\theta)\\) son \\(0, \\pm \\frac{1}{2}\\) y \\(\\pm 1\\).\"",
-    trig_niven_concl: "Como <strong>{angle}°</strong> es racional en grados, pero <strong>{val}</strong> no pertenece a \\(\\{0, \\pm 1/2, \\pm 1\\}\\), el Teorema de Niven demuestra que es <strong>irracional</strong>.",
-    
-    trig_alt_title: "Representaciones Alternativas",
-    trig_alt_euler: "Representación Exponencial (Fórmula de Euler):",
-    trig_alt_taylor: "Serie de Taylor/Maclaurin:",
-    trig_analyt_title: "Análisis Analítico (Cálculo)",
-    trig_analyt_deriv: "Derivada en el punto \\(\\theta\\):",
-    trig_analyt_int: "Integral Indefinida:",
-
-    log_title: "4. Demostración de Irracionalidad de Logaritmos",
-    log_desc: "Verifique la irracionalidad de \\(\\log_b(a)\\). Si el logaritmo equivale a una fracción racional \\(p/q\\), entonces \\(b^p = a^q\\). Por el Teorema Fundamental de la Aritmética, esto exige que la base y el argumento compartan los mismos factores primos en proporciones exactas.",
-    log_lbl_base: "Base (b ≥ 2):",
-    log_lbl_arg: "Argumento (a ≥ 1):",
-    log_btn: "Analizar",
-    log_res_rat: "Resultado: Racional",
-    log_res_irrat: "Resultado: Irracional",
-    log_step1: "1. Suposición de Racionalidad:",
-    log_step1_desc: "Suponga por absurdo que \\(\\log_{b}(a)\\) es un número racional \\(\\frac{p}{q}\\), con \\(p, q \\in \\mathbb{Z}^*\\) y \\(\\text{mcd}(p,q)=1\\).",
-    log_step2: "2. Conversión a Forma Exponencial:",
-    log_step2_desc: "Por la definición fundamental de logaritmos: \\(b^{\\frac{p}{q}} = a \\implies b^p = a^q\\).",
-    log_step3: "3. Descomposición Canónica (TFA):",
-    log_step3_desc: "Aplicando el Teorema Fundamental de la Aritmética a la base y al argumento:",
-    log_step4: "4. Análisis de Factores Primos:",
-    log_step4_irrat: "Para que la igualdad \\(b^p = a^q\\) se mantenga, ambos lados deben compartir exactamente los mismos factores primos. Como hay factores primos incompatibles (ej. {diff}), la igualdad es imposible. Por lo tanto, el logaritmo es estrictamente irracional.",
-    log_step4_rat: "La base y el argumento son potencias de una misma base raíz, permitiendo que las proporciones sean iguales.",
-
-    eisen_title: "5. Criterio de Irreducibilidad de Eisenstein",
-    eisen_desc: "Herramienta avanzada de Álgebra Abstracta: Si existe un primo \\(p\\) tal que \\(p \\mid a_i\\) para todo \\(i < n\\), \\(p \\nmid a_n\\) y \\(p^2 \\nmid a_0\\), el polinomio es irreducible sobre \\(\\mathbb{Q}\\). ¡Ninguna de sus raíces reales puede ser racional!",
-    eisen_btn: "Probar Primos",
-    eisen_sat_title: "Criterio Satisfecho: Polinomio Irreducible sobre \\(\\mathbb{Q}\\)",
-    eisen_sat_desc: "El Criterio de Eisenstein se satisface con el primo <strong>\\(p = {p}\\)</strong>:",
-    eisen_c1: "\\({p} \\mid a_i\\) para todo \\(i < {n}\\) (divide a todos los coeficientes excepto el principal).",
-    eisen_c2: "\\({p} \\nmid a_{{{n}}} = {an}\\) (no divide al coeficiente principal).",
-    eisen_c3: "\\({p}^2 = {p2} \\nmid a_0 = {a0}\\) (su cuadrado no divide al término independiente).",
-    eisen_concl: "<strong>Teorema de Irreducibilidad:</strong> \\(P(x)\\) no puede factorizarse en \\(\\mathbb{Q}\\). Como el grado es {n} ≥ 2, <strong>todas sus raíces reales son estrictamente irracionales algebraicas</strong>.",
-    eisen_inconc_title: "Criterio Inconcluso para los Primeros Primos",
-    eisen_inconc_desc: "Ninguno de los primos probados cumplió las 3 condiciones de Eisenstein. Utilice la pestaña 2 (Solucionador TRR).",
-
-    cf_title: "Reconocimiento Constructivo mediante Fracciones Continuas Simples",
-    cf_desc: "A diferencia del desarrollo decimal finito, la fracción continua de cualquier número racional siempre termina, mientras que la de un irracional es estrictamente infinita. Los irracionales cuadráticos generan desarrollos periódicos: \\([a_0; \\overline{a_1, a_2, \\dots, a_k}]\\).",
-    cf_lbl_rad: "Raíz Cuadrada \\(\\sqrt{N}\\) (N no cuadrado):",
-    cf_btn: "Expandir Fracción",
-    cf_expr_title: "Aproximaciones Fraccionarias de Constantes",
-    cf_expr_desc: "Genere convergentes racionales para expresiones, constantes trascendentales o trigonométricas.",
-    cf_expr_lbl: "Expresión:",
-    cf_expr_btn: "Generar Convergentes",
-    cf_res_title: "Desarrollo en Fracción Continua Periódica",
-    cf_badge: "Irracional Cuadrático",
-    cf_lagrange: "Por el Teorema de Lagrange, la fracción continua de un número real es periódica si y solo si es un <strong>irracional cuadrático</strong>.",
-    cf_convergents_lbl: "2. Mejores Aproximaciones Racionales (Convergentes):",
-    cf_diff_rat: "<strong>Diferencia Fundamental con los Racionales:</strong> Un número racional siempre genera una fracción continua finita. El hecho de que \\(\\sqrt{{{N}}}\\) genere un ciclo infinito demuestra categóricamente su irracionalidad.",
-
-    /* Hybrid, Errors & Tools */
-    hybrid_title: "Modo de Análisis Analítico",
-    hybrid_badge: "Función de \\(\\mathbb{R}\\) en \\(\\mathbb{C}\\)",
-    hybrid_desc: "El TRR requiere coeficientes enteros. Para preservar el rigor absoluto sin decimales, se activó el motor de Análisis Real.",
-    hybrid_func_lbl: "Función Analizada:",
-    hybrid_deriv_lbl: "Derivada:",
-    hybrid_int_lbl: "Integral Indefinida:",
-    hybrid_error: "Error al compilar la función para su análisis.",
-    err_invalid_expr: "Expresión inválida. Utilice formato en inglés (ej: pi, e, sin(1)).",
-    err_syntax: "Error de sintaxis algebraica.",
-
-    /* Placeholders for Textboxes */
-    cf_expr_placeholder: "ej: pi, e, sin(1), sqrt(2)/2",
-    solver_poly_placeholder: "ej: x^2 - 2, 8x^3 - 6x - 1",
-    placeholder_idx: "ej: 2, 3, 4...",
-    placeholder_rad: "ej: 2, 3, 5...",
-    placeholder_base: "ej: 2, 10...",
-    placeholder_arg: "ej: 3, 5, 10...",
-    placeholder_angle: "ej: 30, 45, 60...",
-
-    /* Charts */
-    chart_title_poly: "Gráfico del Polinomio",
-    chart_title_trig: "Gráfico Trigonométrico",
-    chart_xaxis: "Eje X (Reales)",
-    chart_yaxis: "Eje Y (Reales)",
-    chart_legend_poly: "Función P(x)",
-    chart_legend_roots: "Raíces Reales",
-    chart_complex_real: "Eje Real (Re)",
-    chart_complex_imag: "Eje Imaginario (Im)",
-    chart_complex_legend: "Raíces Complejas",
-
-    tabela_title: "Tabla de Constantes e Irracionales Notables",
-    tabela_desc: "Diferenciación fundamental entre irracionales algebraicos y trascendentes.",
-    th_sym: "Símbolo",
-    th_name: "Nombre / Origen",
-    th_val: "Valor Decimal Aproximado",
-    th_class: "Clasificación",
-    th_poly: "Polinomio Minimal / Prueba",
-    tag_algebraic: "Algebraico",
-    tag_transcendent: "Trascendente",
-    tag_irrational: "Irracional",
-    row_sqrt2_name: "Constante de Pitágoras",
-    row_sqrt3_name: "Constante de Teodoro",
-    row_phi_name: "Número de Oro",
-    row_pi_name: "Pi (Razón circunferencia-diámetro)",
-    row_pi_proof: "Probado por Lindemann (1882)",
-    row_e_name: "Número de Euler",
-    row_e_proof: "Probado por Hermite (1873)",
-    row_ln2_name: "Logaritmo natural de 2",
-    row_zeta_name: "Constante de Apéry",
-    row_zeta_proof: "Probado por Apéry (1979)",
-    row_delos_name: "Constante de Delos",
-
-    hist_title: "Evolución Histórica y Epistemológica de los Irracionales",
-    hist_subtitle: "De la crisis de inconmensurabilidad pitagórica a la formalización de Dedekind.",
-    hist_h1: "1. El Colapso Pitagórico (s. V a.C.)",
-    hist_p1: "Hipaso descubrió que el lado y la diagonal de un cuadrado unitario son inconmensurables.",
-    hist_h2: "2. La Barrera de los Polinomios y el TRR",
-    hist_p2: "El TRR consolidó un algoritmo finito para aislar raíces irracionales.",
-    hist_h3: "3. El Teorema de Niven en Trigonometría",
-    hist_p3: "Niven demostró las limitaciones racionales de las funciones trigonométricas.",
-    hist_h4: "4. Trascendencia: Liouville, Hermite y Lindemann",
-    hist_p4: "Demostraciones de la existencia de números ajenos al álgebra polinomial.",
-    hist_h5: "5. La Completitud de la Recta",
-    hist_p5: "Formalización a través de los cortes de Dedekind y pruebas de Cantor.",
-
-    footer_desc: "Herramienta académica interactiva para la visualización y estudio de irracionalidad.",
-    footer_contact: "Contacto y Repositorio",
-    footer_github: "Repositorio en GitHub",
-    footer_inst: "Institucional",
-    footer_ifpb: "IFPB — Campus Campina Grande",
-    footer_interconecta: "Proyecto Interconecta",
-    footer_copyright: "© 2026 Laboratorio de Números Irracionales. Todos los derechos reservados.",
-  },
-
-  fr: {
-    app_title: "Laboratoire des Nombres Irrationnels",
-    tab_tfa: "1. Vérificateur TFA",
-    tab_solver: "2. Résolveur de Polynômes",
-    tab_trig: "3. Fonctions Trigonométriques",
-    tab_log: "4. Logarithmes",
-    tab_eisenstein: "5. Critère d'Eisenstein",
-    tab_fraccont: "6. Fractions Continues",
-    tab_tabela: "7. Table des Notables",
-    tab_historia: "8. Contexte Historique",
-
-    tfa_title: "1. Démonstration via le Théorème Fondamental de l'Arithmétique",
-    tfa_desc: "Analysez l'irrationalité des racines \\(\\sqrt[n]{K}\\) en examinant la divisibilité et parité des exposants dans la décomposition en facteurs premiers. Par l'unicité du TFA, un entier ne peut pas avoir deux décompositions distinctes.",
-    tfa_lbl_index: "Indice (n ≥ 2) :",
-    tfa_lbl_rad: "Radicande (K entier positif) :",
-    tfa_btn: "Démontrer",
-    res_rational_int: "Résultat: Rationnel",
-    res_irrational_proven: "Résultat: Irrationnel",
-    tfa_step1: "1. Décomposition Canonique en Facteurs Premiers (TFA) :",
-    tfa_perf_power: "Tous les exposants des facteurs premiers sont des multiples exacts de {n}. Ainsi, {k} est une puissance parfaite.",
-    tfa_odd_obs: "Notez le facteur premier <strong>{p}</strong> : son exposant est <strong>{exp}</strong>, qui <strong>n'est pas divisible par {n}</strong>.",
-    tfa_step2: "2. Structure de la Démonstration par l'Absurde :",
-    tfa_suppose: "Supposons que \\(\\sqrt[{n}]{{{k}}}\\) soit une fraction rationnelle irréductible \\(p/q\\) avec \\(\\text{pgcd}(p,q)=1\\) :",
-    tfa_step3: "3. Conflit de Divisibilité des Exposants :",
-    tfa_left_exp: "Dans le membre de gauche (\\(p^{{{n}}}\\)), l'exposant de tout facteur premier est nécessairement un multiple de {n}.",
-    tfa_right_exp: "Dans le membre de droite (\\({k} \\cdot q^{{{n}}}\\)), le facteur premier <strong>{p}</strong> a un exposant multiple de {n} additionné de {exp}. Il n'est donc pas multiple de {n}.",
-    tfa_contradiction_title: "Contradiction avec le TFA :",
-    tfa_contradiction_desc: "Par l'unicité du TFA, un entier ne peut pas avoir deux décompositions distinctes. L'égalité \\(p^{{{n}}} = {k}q^{{{n}}}\\) n'a pas de solutions entières avec \\(q > 0\\).",
-    tfa_conclusion: "Conclusion : \\(\\sqrt[{n}]{{{k}}}\\) est irrationnel.",
-
-    solver_title: "2. Résolveur de Polynômes",
-    solver_desc: "Entrez un polynôme à coefficients entiers \\(P(x) = a_n x^n + \\dots + a_1 x + a_0\\). L'algorithme teste les candidats rationnels \\(\\pm \\frac{p}{q}\\) par le TRR, factorise par Briot-Ruffini, extrait les racines rationnelles et isole les racines irrationnelles restantes.",
-    quick_ex: "Exemples rapides :",
-    solver_lbl_poly: "Polynôme P(x) :",
-    solver_btn: "Résoudre Étape par Étape",
-    solver_calc_title: "Calcul Symbolique (Polynôme P(x))",
-    solver_rem_complex_roots: "Racines Restantes (Irrationnelles et Complexes) :",
-    solver_girard_title: "Relations de Viète",
-    solver_girard_sum: "Somme des racines (\\(S\\)) : ",
-    solver_girard_prod: "Produit des racines (\\(P\\)) : ",
-    solver_geom_title: "Géométrie de la Parabole (Degré 2)",
-    solver_geom_concav: "Concavité :",
-    solver_geom_up: "Vers le haut",
-    solver_geom_down: "Vers le bas",
-    solver_geom_vertex: "Sommet",
-    solver_geom_min: "Point Minimum",
-    solver_geom_max: "Point Maximum",
-    solver_err_invalid: "Polynôme invalide. Vérifiez la syntaxe.",
-    solver_cartesian_title: "Visualisation Cartésienne du Polynôme P(x) et Racines",
-    solver_complex_title: "Plan Complexe (Argand-Gauss) - Distribution des Racines",
-    solver_res_title: "Solution Complète de l'Équation Polynomiale",
-    solver_badge_has_irrat: "Contient des Racines Irrationnelles",
-    solver_badge_only_rat: "Uniquement des Racines Rationnelles",
-    solver_poly_lbl: "Polynôme :",
-    solver_deg_lbl: "Degré :",
-    solver_zero_root: "Le terme indépendant est 0. Donc, \\(x = 0\\) est une racine rationnelle immédiate.",
-    solver_cand_intro: "<strong>Candidats par le TRR :</strong> Diviseurs de \\(a_0 = {a0}\\) sur les diviseurs de \\(a_n = {an}\\) :",
-    solver_cand_tested: "candidats testés",
-    solver_quadratic_rem: "Après division synthétique (Briot-Ruffini), il reste l'équation quadratique :",
-    solver_disc: "Discriminant :",
-    solver_irrat_delta: "Comme \\(\\Delta = {delta}\\) n'est pas un carré parfait, les racines réelles de \\(Q(x)\\) sont <strong>strictement irrationnelles algébriques</strong>.",
-    solver_complex_roots: "Comme \\(\\Delta < 0\\), les racines restantes appartiennent à \\(\\mathbb{C} \\setminus \\mathbb{R}\\) (complexes conjuguées).",
-    solver_no_rat_roots: "Aucun candidat du TRR n'annule le polynôme. <strong>Le polynôme ne possède aucune racine rationnelle</strong>.",
-    solver_all_real_irrat: "D'après le TRR, toutes les racines réelles existantes sont <strong>irrationnelles algébriques</strong>.",
-    solver_rat_roots_found: "Racines Rationnelles Trouvées (\\(\\mathbb{Q}\\)) :",
-    solver_irrat_roots_found: "Racines Irrationnelles Algébriques (\\(\\mathbb{R} \\setminus \\mathbb{Q}\\)) :",
-    solver_no_real_roots: "Aucune racine réelle trouvée dans le domaine évalué.",
-
-    trig_title: "3. Fonctions Trigonométriques",
-    trig_desc: "Examinez l'irrationalité des valeurs trigonométriques. D'après le Théorème de Niven, pour des angles rationnels \\(\\theta \\in [0^\\circ, 90^\\circ]\\), les seuls cas où \\(\\sin(\\theta)\\) ou \\(\\cos(\\theta)\\) sont rationnels sont \\(\\theta \\in \\{0^\\circ, 30^\\circ, 90^\\circ\\}\\). Tous les autres produisent des nombres irrationnels.",
-    trig_shortcuts: "Raccourcis didactiques :",
-    trig_lbl_func: "Fonction :",
-    trig_lbl_angle: "Angle en Degrés (°) :",
-    trig_btn: "Analyser la Rationalité",
-    opt_sin: "Sinus",
-    opt_cos: "Cosinus",
-    opt_tan: "Tangente",
-    opt_sec: "Sécante",
-    opt_csc: "Cosécante",
-    opt_cot: "Cotangente",
-    trig_num_title: "Calcul Numérique",
-    trig_num_badge: "Valeur Approchée",
-    trig_dec_val: "Valeur Décimale :",
-    trig_rad_val: "Angle en Radians :",
-    trig_exact_title: "Valeur Algébrique Exacte",
-    trig_exact_badge: "Angle Remarquable",
-    trig_undef_title: "Indéfinition Mathématique",
-    trig_undef_badge: "Asymptote Verticale",
-    trig_undef_desc: "La valeur de \\({funcName}({angle}^\\circ)\\) n'est pas définie dans les nombres réels.",
-    trig_res_irrat: "Résultat : Irrationnel Algébrique Démontré",
-    trig_res_rat_notable: "Résultat : Valeur Rationnelle Notable",
-    trig_res_niven_irrat: "Résultat : Irrationnel Démontré (Théorème de Niven)",
-    trig_triple_arc: "1. Connexion Algébrique via la Formule de l'Arc Triple :",
-    trig_chebyshev_sub: "Comme \\(3 \\times {angle}^\\circ = 60^\\circ\\) et \\(\\cos(60^\\circ) = \\frac{1}{2}\\), en posant \\(x = \\cos({angle}^\\circ)\\) :",
-    trig_trr_filter: "3. Filtre du Théorème des Racines Rationnelles (TRR) :",
-    trig_trr_cand_lbl: "Pour le polynôme \\(P(x) = 8x^3 - 6x - 1\\), les seuls candidats rationnels possibles sont :",
-    trig_trr_none: "Test des candidats : aucun n'annule le polynôme (\\(P(x) \\neq 0\\) pour tous).",
-    trig_chebyshev_concl: "<strong>Conclusion:</strong> \\(8x^3 - 6x - 1\\) n'a pas de racines rationnelles. Comme \\(\\cos({angle}^\\circ)\\) est sa racine réelle, <strong>\\(\\cos({angle}^\\circ)\\) est strictement irrationnel algébrique</strong>. Cela démontre aussi <em>l'impossibilité de la trisection de l'angle de 60° à la règle et au compas</em> !",
-    trig_niven_quote: "\"Pour tout angle \\(\\theta\\) tel que \\(\\frac{\\theta}{\\pi} \\in \\mathbb{Q}\\), les seules valeurs rationnelles de \\(\\sin(\\theta)\\) ou \\(\\cos(\\theta)\\) sont \\(0, \\pm \\frac{1}{2}\\) et \\(\\pm 1\\).\"",
-    trig_niven_concl: "Comme <strong>{angle}°</strong> est rationnel en degrés, mais <strong>{val}</strong> n'appartient pas à \\(\\{0, \\pm 1/2, \\pm 1\\}\\), le Théorème de Niven prouve que la valeur est <strong>strictement irrationnelle</strong>.",
-    
-    trig_alt_title: "Représentations Alternatives",
-    trig_alt_euler: "Représentation Exponentielle (Formule d'Euler) :",
-    trig_alt_taylor: "Série de Taylor/Maclaurin :",
-    trig_analyt_title: "Analyse Analytique (Calcul)",
-    trig_analyt_deriv: "Dérivée au point \\(\\theta\\) :",
-    trig_analyt_int: "Intégrale Indéfinie :",
-
-    log_title: "4. Démonstration de l'Irrationalité des Logarithmes",
-    log_desc: "Vérifiez l'irrationalité de \\(\\log_b(a)\\). Si le logarithme est égal à une fraction rationnelle \\(p/q\\), alors \\(b^p = a^q\\). D'après le Théorème Fondamental de l'Arithmétique, cela exige que la base et l'argument partagent les mêmes facteurs premiers dans des proportions exactes.",
-    log_lbl_base: "Base (b ≥ 2) :",
-    log_lbl_arg: "Argument (a ≥ 1) :",
-    log_btn: "Analyser",
-    
-    log_res_rat: "Résultat: Rationnel",
-    log_res_irrat: "Résultat: Irrationnel",
-    log_step1: "1. Hypothèse de Rationalité :",
-    log_step1_desc: "Supposons par l'absurde que \\(\\log_{b}(a)\\) est un nombre rationnel \\(\\frac{p}{q}\\), avec \\(p, q \\in \\mathbb{Z}^*\\) et \\(\\text{pgcd}(p,q)=1\\).",
-    log_step2: "2. Conversion en Forme Exponentielle :",
-    log_step2_desc: "Par la définition fondamentale des logarithmes : \\(b^{\\frac{p}{q}} = a \\implies b^p = a^q\\).",
-    log_step3: "3. Décomposition Canonique (TFA) :",
-    log_step3_desc: "Application du Théorème Fondamental de l'Arithmétique à la base et à l'argument :",
-    log_step4: "4. Analyse des Facteurs Premiers :",
-    log_step4_irrat: "Pour que l'égalité \\(b^p = a^q\\) soit vraie, les deux côtés doivent partager exactement les mêmes facteurs premiers. Puisqu'il y a des facteurs premiers incompatibles (ex. {diff}), l'égalité est impossible. Par conséquent, le logarithme est strictement irrationnel.",
-    log_step4_rat: "La base et l'argument sont des puissances d'une même base racine, permettant l'égalité des proportions.",
-
-    eisen_title: "5. Critère d'Irréductibilité d'Eisenstein",
-    eisen_desc: "Outil d'algèbre abstraite : S'il existe un nombre premier \\(p\\) tel que \\(p \\mid a_i\\) pour tout \\(i < n\\), \\(p \\nmid a_n\\) et \\(p^2 \\nmid a_0\\), le polynôme est irréductible sur \\(\\mathbb{Q}\\). Par conséquent, pour un degré \\(n \\ge 2\\), aucune de ses racines réelles ne peut être rationnelle !",
-    eisen_btn: "Tester les Nombres Premiers",
-    eisen_sat_title: "Critère Satisfait : Polynôme Irréductible sur \\(\\mathbb{Q}\\)",
-    eisen_sat_desc: "Le Critère d'Eisenstein est satisfait avec le nombre premier <strong>\\(p = {p}\\)</strong> :",
-    eisen_c1: "\\({p} \\mid a_i\\) pour tout \\(i < {n}\\) (divise tous les coefficients sauf le dominant).",
-    eisen_c2: "\\({p} \\nmid a_{{{n}}} = {an}\\) (ne divise pas le coefficient dominant).",
-    eisen_c3: "\\({p}^2 = {p2} \\nmid a_0 = {a0}\\) (son carré ne divise pas le terme indépendant).",
-    eisen_concl: "<strong>Théorème d'Irréductibilité :</strong> \\(P(x)\\) ne peut pas être factorisé dans \\(\\mathbb{Q}\\). Le degré étant {n} ≥ 2, <strong>toutes ses racines réelles sont strictement irrationnelles algébriques</strong>.",
-    eisen_inconc_title: "Critère Inconcluant pour les Premiers Nombres Premiers",
-    eisen_inconc_desc: "Aucun des nombres premiers testés n'a satisfait les 3 conditions d'Eisenstein. Utilisez l'onglet 2 (Résolveur TRR) pour investiguer les racines.",
-
-    cf_title: "Reconnaissance Constructive via Fractions Continues Simples",
-    cf_desc: "Contrairement à l'écriture décimale finie, la fraction continue d'un nombre rationnel se termine toujours, tandis que celle d'un irrationnel est strictement infinie. Les irrationnels quadratiques produisent des développements périodiques : \\([a_0; \\overline{a_1, a_2, \\dots, a_k}]\\).",
-    cf_lbl_rad: "Racine Carrée \\(\\sqrt{N}\\) (N non carré) :",
-    cf_btn: "Développer la Fraction",
-    cf_expr_title: "Approximations Fractionnaires de Constantes",
-    cf_expr_desc: "Générez des convergentes rationnelles pour des expressions, constantes transcendantes ou trigonométriques.",
-    cf_expr_lbl: "Expression:",
-    cf_expr_btn: "Générer les Convergents",
-    cf_res_title: "Développement en Fraction Continue Périodique",
-    cf_badge: "Irrationnel Quadratique",
-    cf_lagrange: "D'après le Théorème de Lagrange, le développement en fraction continue d'un nombre réel est périodique si et seulement si c'est un <strong>irrationnel quadratique</strong>.",
-    cf_convergents_lbl: "2. Meilleures Approximations Rationnelles (Convergentes) :",
-    cf_diff_rat: "<strong>Différence Fondamentale avec les Rationnels :</strong> Un nombre rationnel génère toujours une fraction continue finie. Le fait que \\(\\sqrt{{{N}}}\\) produise un cycle infini prouve catégoriquement son irrationalité.",
-
-    hybrid_title: "Mode d'Analyse Analytique",
-    hybrid_badge: "Fonction de \\(\\mathbb{R}\\) dans \\(\\mathbb{C}\\)",
-    hybrid_desc: "Le TRR exige des polynômes à coefficients entiers. Pour préserver la rigueur, le moteur d'Analyse Réelle est activé.",
-    hybrid_func_lbl: "Fonction Analisée :",
-    hybrid_deriv_lbl: "Dérivée :",
-    hybrid_int_lbl: "Intégrale Indéfinie :",
-    hybrid_error: "Erreur lors de la compilation de la fonction pour l'analyse.",
-    err_invalid_expr: "Expression invalide. Utilisez le formatage en anglais (ex: pi, e, sin(1)).",
-    err_syntax: "Erreur de syntaxe algébrique.",
-
-    /* Placeholders for Textboxes */
-    cf_expr_placeholder: "ex: pi, e, sin(1), sqrt(2)/2",
-    solver_poly_placeholder: "ex: x^2 - 2, 8x^3 - 6x - 1",
-    placeholder_idx: "ex: 2, 3, 4...",
-    placeholder_rad: "ex: 2, 3, 5...",
-    placeholder_base: "ex: 2, 10...",
-    placeholder_arg: "ex: 3, 5, 10...",
-    placeholder_angle: "ex: 30, 45, 60...",
-
-    /* Charts */
-    chart_title_poly: "Graphique du Polynôme",
-    chart_title_trig: "Graphique Trigonométrique",
-    chart_xaxis: "Axe X (Réels)",
-    chart_yaxis: "Axe Y (Réels)",
-    chart_legend_poly: "Fonction P(x)",
-    chart_legend_roots: "Racines Réelles",
-    chart_complex_real: "Axe Réel (Re)",
-    chart_complex_imag: "Axe Imaginaire (Im)",
-    chart_complex_legend: "Racines Complexes",
-
-    tabela_title: "Tableau des Constantes et Irrationnels Notables",
-    tabela_desc: "Distinction fondamentale entre irrationnels algébriques et nombres transcendants.",
-    th_sym: "Symbole",
-    th_name: "Nom / Origine",
-    th_val: "Valeur Décimale Approchée",
-    th_class: "Classification",
-    th_poly: "Polynôme Minimal / Preuve",
-    tag_algebraic: "Algébrique",
-    tag_transcendent: "Transcendant",
-    tag_irrational: "Irrationnel",
-    row_sqrt2_name: "Constante de Pythagore",
-    row_sqrt3_name: "Constante de Théodore",
-    row_phi_name: "Nombre d'Or",
-    row_pi_name: "Pi (Rapport circonférence/diamètre)",
-    row_pi_proof: "Démontré par Lindemann (1882)",
-    row_e_name: "Nombre d'Euler",
-    row_e_proof: "Démontré par Hermite (1873)",
-    row_ln2_name: "Logarithme naturel de 2",
-    row_zeta_name: "Constante d'Apéry",
-    row_zeta_proof: "Démontré par Apéry (1979)",
-    row_delos_name: "Constante de Délos",
-
-    hist_title: "Évolution Historique et Épistémologique des Irrationnels",
-    hist_subtitle: "De la crise de l'incommensurabilité à la formalisation analytique de Dedekind.",
-    hist_h1: "1. L'Effondrement Pythagoricien (Ve siècle av. J.-C.)",
-    hist_p1: "Hippase découvrit que le côté et la diagonale sont incommensurables.",
-    hist_h2: "2. La Barrière des Polynômes et le TRR",
-    hist_p2: "Le TRR a consolidé une méthode finie pour les irrationnels algébriques.",
-    hist_h3: "3. Le Théorème de Niven en Trigonométrie",
-    hist_p3: "Niven a démontré les limites de la rationalité dans la trigonométrie.",
-    hist_h4: "4. La Transcendance : Liouville, Hermite et Lindemann",
-    hist_p4: "L'existence de nombres au-delà des équations algébriques.",
-    hist_h5: "5. La Complétude de la Droite",
-    hist_p5: "Coupures de Dedekind et preuves de Cantor sur l'indénombrabilité.",
-
-    footer_desc: "Outil académique interactif pour la visualisation et l'étude des irrationalité numérique.",
-    footer_contact: "Contact et Dépôt",
-    footer_github: "Dépôt sur GitHub",
-    footer_inst: "Institutionnel",
-    footer_ifpb: "IFPB — Campus Campina Grande",
-    footer_interconecta: "Projet Interconecta",
-    footer_copyright: "© 2026 Laboratoire des Nombres Irrationnels. Tous droits réservés.",
-  }
-};
-
-    // detecta o idioma principal do dispositivo/navegador
-    const idiomaDetectado = (navigator.language || navigator.userLanguage || '').slice(0, 2).toLowerCase();
-    const idiomasSuportados = ['pt', 'en', 'es', 'fr'];
-
-    // se for suportado, usa ele. Se não for, cai para o inglês
-    let idiomaAtual = idiomasSuportados.includes(idiomaDetectado) ? idiomaDetectado : 'en';
-
-    // assim que a página carregar, aplica o idioma detectado automaticamente na interface
-    document.addEventListener('DOMContentLoaded', () => {
-      mudarIdioma(idiomaAtual);
-    });
-
-    function t(key, params = {}) {
-      const dict = i18n[idiomaAtual] || i18n['pt'];
-      let str = dict[key] || i18n['pt'][key] || key;
-      for (const [k, v] of Object.entries(params)) {
-        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
-      }
-      return str;
-    }
-
-    function mudarIdioma(lang) {
-      if (!i18n[lang]) return;
-      idiomaAtual = lang;
-      // Atualiza o atributo lang da tag <html> para acessibilidade
-      document.documentElement.lang = lang;
-      const dict = i18n[lang];
-
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        if (btn.getAttribute('data-lang') === lang) {
-          btn.className = 'lang-btn px-2.5 py-1 rounded-md text-white transition-colors bg-blue-600 font-semibold';
-        } else {
-          btn.className = 'lang-btn px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors';
-        }
-      });
-
-      // traduz o innerHTML padrão
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) {
-          el.innerHTML = dict[key];
-        }
-      });
-
-      // traduz os placeholders
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        if (dict[key]) {
-          el.placeholder = dict[key];
-        }
-      });
-
-      reexecutarAtivos();
-
-      if (window.renderMathInElement) {
-        renderMathInElement(document.body);
-      }
-    }
-
     function reexecutarAtivos() {
-      if (!document.getElementById('tfa-output').classList.contains('hidden')) executarTFA();
-      if (!document.getElementById('solver-output').classList.contains('hidden')) resolverPolinomio();
-      if (!document.getElementById('trig-output').classList.contains('hidden')) analisarTrig();
-      if (!document.getElementById('log-output').classList.contains('hidden')) analisarLogaritmo();
-      if (!document.getElementById('eisen-output').classList.contains('hidden')) executarEisenstein();
-      if (!document.getElementById('cf-output').classList.contains('hidden')) executarFracaoContinua();
-      if (!document.getElementById('cf-expr-output').classList.contains('hidden')) executarFracaoExpressao();
+      const tfaOut = document.getElementById('tfa-output');
+      const solverOut = document.getElementById('solver-output');
+      const trigOut = document.getElementById('trig-output');
+      const logOut = document.getElementById('log-output');
+
+      if (tfaOut && !tfaOut.classList.contains('hidden') && typeof executarTFA === 'function') executarTFA();
+      if (solverOut && !solverOut.classList.contains('hidden') && typeof resolverPolinomio === 'function') resolverPolinomio();
+      if (trigOut && !trigOut.classList.contains('hidden') && typeof analisarTrig === 'function') analisarTrig();
+      if (logOut && !logOut.classList.contains('hidden') && typeof analisarLogaritmo === 'function') analisarLogaritmo();
     }
-  </script>
 
-  <!-- MOTORES MATEMÁTICOS (não mexa em nada pelo amor de deus)-->
-  <script src="app.js" defer></script>
+    // Atalhos de preenchimento rápido (sem alterar o app.js)
+    function quickTFA(n, k) {
+      document.getElementById('tfa-index').value = n;
+      document.getElementById('tfa-input').value = k;
+      if (typeof executarTFA === 'function') executarTFA();
+    }
 
-  <!-- Registro do Service Worker (PWA) -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js')
-            .then(registration => console.log('ServiceWorker registrado com sucesso:', registration.scope))
-            .catch(error => console.log('Falha ao registrar o ServiceWorker:', error));
+    function quickLog(base, arg) {
+      document.getElementById('log-base').value = base;
+      document.getElementById('log-arg').value = arg;
+      if (typeof analisarLogaritmo === 'function') analisarLogaritmo();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Garante switchTab seguro para os 4 módulos mesmo que app.js ainda liste as abas antigas
+      window.switchTab = function (tabId) {
+        const activeTabs = ['tfa', 'solver', 'trig', 'log'];
+        if (!activeTabs.includes(tabId)) return;
+
+        activeTabs.forEach(id => {
+          const pane = document.getElementById('pane-' + id);
+          const btn = document.getElementById('tab-' + id);
+          if (pane) pane.classList.toggle('hidden', id !== tabId);
+          if (btn) btn.classList.toggle('active', id === tabId);
+        });
+
+        if (window.renderMathInElement) {
+          const activePane = document.getElementById('pane-' + tabId);
+          if (activePane) renderMathInElement(activePane);
+        }
+      };
+
+      // Suporte à tecla Enter nos campos principais
+      const bindEnter = (ids, fnName) => {
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && typeof window[fnName] === 'function') {
+              e.preventDefault();
+              window[fnName]();
+            }
+          });
+        });
+      };
+
+      bindEnter(['tfa-index', 'tfa-input'], 'executarTFA');
+      bindEnter(['poly-input'], 'resolverPolinomio');
+      bindEnter(['trig-angle'], 'analisarTrig');
+      bindEnter(['log-base', 'log-arg'], 'analisarLogaritmo');
+
+      // Re-renderiza KaTeX ao abrir a sanfona do Construtor de Expressões
+      const accordion = document.getElementById('radical-builder-accordion');
+      if (accordion) {
+        accordion.addEventListener('toggle', () => {
+          if (accordion.open && window.renderMathInElement) {
+            renderMathInElement(accordion);
+          }
         });
       }
-    </script>
- </body>
+
+      mudarIdioma(idiomaAtual);
+    });
+  </script>
+
+  <!-- Idiomas -->
+  <script src="idioma.js"></script>
+
+  <!-- MOTORES MATEMÁTICOS -->
+  <script src="./engines/app.js" defer></script>
+  <script src="./engines/tfa.js" defer></script>
+  <script src="./engines/polinomio.js" defer></script>
+  <script src="./engines/grafico.js" defer></script>
+  <script src="./engines/trigonometria.js" defer></script>
+  <script src="./engines/logaritmo.js" defer></script>
+
+  <!-- Registro do Service Worker (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(registration => console.log('ServiceWorker registrado com sucesso:', registration.scope))
+          .catch(error => console.log('Falha ao registrar o ServiceWorker:', error));
+      });
+    }
+  </script>
+</body>
 </html>
