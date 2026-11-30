@@ -29,12 +29,10 @@ Tem sugestões, encontrou algum bug ou deseja estabelecer parcerias? Entre em co
 A plataforma é dividida em abas temáticas que oferecem diferentes abordagens matemáticas:
 
 * **Teorema Fundamental da Aritmética:** Permite determinar se a raiz de índice *N* de um número natural (≥ 2) é racional ou irracional.
-* **Solucionador de Polinômios:** Utiliza o Teorema das Raízes Racionais (TRR) para solucionar polinômios e classificar suas raízes (racionais ou irracionais). Conta com um recurso experimental de **geração de gráficos**.
-* **Critério de Eisenstein:** Aplica o critério de irredutibilidade de Eisenstein, utilizando o método de decomposição de polinômios em conjunto com o TRR.
-* **Frações Contínuas Simples:** Verifica a irracionalidade da raiz de um número natural e gera suas melhores aproximações racionais (em formato de fração e decimal).
-* **Funções Trigonométricas:** Calcula os valores de seno, cosseno e tangente em formato decimal, além de verificar se o resultado é um número irracional.
-* **Tabela de Notáveis:** Uma compilação de consulta rápida contendo alguns dos números irracionais mais importantes da matemática.
-* **Contexto Histórico:** Uma seção dedicada a contar um pouco da história e da descoberta dos números irracionais.
+* **Solucionador de Polinômios:** Utiliza o Teorema das Raízes Racionais (TRR) para solucionar polinômios e classificar suas raízes (racionais ou irracionais). Conta com um recurso de geração de gráficos e plano complexo.
+* **Construtor de Polinômios:** Iguala a expressão digitada a x e constrói um polinômio.
+* **Funções Trigonométricas:** Calcula os valores de seno, cosseno, tangente, secante, cossecante e cotangente em formato decimal e gera a representação gráfica, além de verificar se o resultado é um número irracional.
+* **Logaritimos:** Calcula os valores de logx em qualquer base n >= 2, com 2 ∈ N.
 
 ## 🌍 Idiomas Suportados
 
