@@ -1,6 +1,5 @@
-// =========================================================================
-// MOTOR GRÁFICO SVG, ANÁLISE POLINOMIAL & PLANO COMPLEXO CANVAS 2D
-// VERSÃO 23.1 (MathGraph Engine + ComplexPlaneEngine)
+// MOTOR GRÁFICO SVG, ANÁLISE POLINOMIAL
+// VERSÃO 23.2
 // =========================================================================
 
 // Helper interno de i18n com fallback seguro (compatível com t(key, opts))
@@ -12,7 +11,6 @@ function _t(key, defaultText) {
   return defaultText;
 }
 
-// =========================================================================
 // 1. UTILITÁRIOS MATEMÁTICOS, ABERTH-EHRLICH, PONTOS CRÍTICOS E GIRARD
 // =========================================================================
 
@@ -22,6 +20,59 @@ function _evalPoly(coeffs, x) {
     acc = acc * x + coeffs[i];
   }
   return acc;
+}
+
+/**
+ * Avalia um polinômio de coeficientes reais pela sua forma FATORADA (raízes),
+ * em vez da forma expandida usada por _evalPoly. Perto de uma raiz, P(x) -> 0
+ * é o resultado de termos bem maiores se cancelando quase completamente na
+ * forma expandida (cancelamento catastrófico): o erro de arredondamento de
+ * ponto flutuante fica proporcional ao tamanho dos termos intermediários, não
+ * ao resultado final, então o "zero" amostrado oscila com o ruído — é o que
+ * causa o serrilhado/instabilidade em zoom profundo perto de uma raiz.
+ * Multiplicar (x - raiz) diretamente evita esse cancelamento: cada fator é
+ * bem condicionado, inclusive muito perto da própria raiz.
+ * Pares de raízes complexas conjugadas são combinados em (x-re)^2 + im^2,
+ * mantendo a aritmética inteiramente real (o polinômio tem coeficientes reais).
+ */
+function _evalPolyPorRaizes(leadingCoeff, allRoots, x) {
+  if (!Array.isArray(allRoots) || allRoots.length === 0) return leadingCoeff;
+  let result = leadingCoeff;
+  const used = new Array(allRoots.length).fill(false);
+
+  for (let i = 0; i < allRoots.length; i++) {
+    if (used[i]) continue;
+    const r = allRoots[i];
+
+    if (Math.abs(r.im) < 1e-9) {
+      result *= (x - r.re);
+      used[i] = true;
+      continue;
+    }
+
+    let pairIdx = -1;
+    for (let j = i + 1; j < allRoots.length; j++) {
+      if (used[j]) continue;
+      const s = allRoots[j];
+      if (Math.abs(s.re - r.re) < 1e-6 && Math.abs(s.im + r.im) < 1e-6) {
+        pairIdx = j;
+        break;
+      }
+    }
+
+    if (pairIdx !== -1) {
+      used[i] = true;
+      used[pairIdx] = true;
+      const dx = x - r.re;
+      result *= (dx * dx + r.im * r.im);
+    } else {
+      // Não deveria ocorrer com coeficientes reais, mas evita travar o traçado.
+      result *= (x - r.re);
+      used[i] = true;
+    }
+  }
+
+  return result;
 }
 
 function _evalPolyAndDerivComplex(coeffs, re, im) {
@@ -2093,15 +2144,14 @@ class MathGraph {
     });
 
     const vb = svg.getAttribute('viewBox');
-    let baseW = parseFloat(originalSvg.getAttribute('data-base-width')) || 600;
-    let baseH = parseFloat(originalSvg.getAttribute('data-base-height')) || 300;
+    // Mantém 600x300 como referência fixa quando data-base-* não existir (nunca sobrescrever com vbArr[2])
+    const baseW = parseFloat(originalSvg.getAttribute('data-base-width')) || 600;
+    const baseH = parseFloat(originalSvg.getAttribute('data-base-height')) || 300;
     let scale = 1;
 
     if (vb) {
       const vbArr = vb.split(/\s+/).map(Number);
       if (vbArr.length === 4 && vbArr[2] > 0 && vbArr[3] > 0) {
-        if (!originalSvg.getAttribute('data-base-width')) baseW = vbArr[2];
-        if (!originalSvg.getAttribute('data-base-height')) baseH = vbArr[3];
         scale = vbArr[2] / baseW;
       }
     }
@@ -2111,12 +2161,40 @@ class MathGraph {
     svg.setAttribute('width', String(exportW));
     svg.setAttribute('height', String(exportH));
 
-    svg.querySelectorAll('path, line, circle').forEach(el => {
-      const currentStroke = el.getAttribute('stroke-width');
-      if (currentStroke) {
-        el.setAttribute('stroke-width', String(parseFloat(currentStroke) * scale));
+    // Reescalona corretamente stroke-width e stroke-dasharray apenas onde havia non-scaling-stroke
+    const origEls = originalSvg.querySelectorAll('path, line, circle, rect, polyline, polygon');
+    const cloneEls = svg.querySelectorAll('path, line, circle, rect, polyline, polygon');
+
+    cloneEls.forEach((el, idx) => {
+      const orig = origEls[idx];
+      const computed = orig ? window.getComputedStyle(orig) : null;
+      const hadNonScaling =
+        el.getAttribute('vector-effect') === 'non-scaling-stroke' ||
+        (computed && computed.vectorEffect === 'non-scaling-stroke');
+
+      if (hadNonScaling) {
+        const attrStroke = parseFloat(el.getAttribute('stroke-width'));
+        const compStroke = computed ? parseFloat(computed.strokeWidth) : NaN;
+        const baseStroke = !Number.isNaN(attrStroke) ? attrStroke : compStroke;
+
+        if (!Number.isNaN(baseStroke) && baseStroke > 0) {
+          el.setAttribute('stroke-width', String(baseStroke * scale));
+        }
+
+        const dash = el.getAttribute('stroke-dasharray');
+        if (dash && dash !== 'none') {
+          const scaledDash = dash
+            .split(/[\s,]+/)
+            .map(Number)
+            .filter(n => !Number.isNaN(n))
+            .map(n => n * scale)
+            .join(',');
+          if (scaledDash) el.setAttribute('stroke-dasharray', scaledDash);
+        }
+
+        el.removeAttribute('vector-effect');
+        el.style.vectorEffect = 'none';
       }
-      el.removeAttribute('vector-effect');
     });
 
     const svgData = new XMLSerializer().serializeToString(svg);
@@ -2129,7 +2207,6 @@ class MathGraph {
     img.onload = () => {
       canvas.width = exportW;
       canvas.height = exportH;
-      // Fundo idêntico ao Plano Complexo (#020617 + vinheta radial roxa sutil)
       ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       const grad = ctx.createRadialGradient(
@@ -2158,6 +2235,15 @@ class MathGraph {
     this.width = 600;
     this.height = 300;
 
+    // Janela de zoom/pan "virtual": o viewBox REAL do <svg> fica sempre fixo em
+    // "0 0 width height" (nunca é escrito de novo); quem resolve o zoom é este
+    // estado em JS, com precisão double. Isso evita que o navegador precise
+    // aplicar um CTM com escala extrema ao viewBox em zoom profundo — é aí que
+    // o rasterizador (tipicamente float32 na GPU) perde precisão e produz o
+    // serrilhado/tremor/sumiço de elementos relatado em zoom profundo.
+    this.view = { x: 0, y: 0, w: this.width, h: this.height };
+    if (this.svg) this.svg.setAttribute('viewBox', `0 0 ${this.width} ${this.height}`);
+
     // Estado de interação isolado por instância
     this.isPanning = false;
     this.startPanX = 0;
@@ -2179,20 +2265,34 @@ class MathGraph {
     this.bindEvents();
   }
 
+  // Mapeamento em duas etapas, ambas em double precision no JS:
+  // 1) domínio matemático completo -> espaço "bruto" fixo de 0..width/0..height
+  //    (igual a antes, independe do zoom);
+  // 2) recorte da janela de zoom/pan atual (this.view) re-escalado de volta
+  //    para esse mesmo intervalo fixo 0..width/0..height — é esta 2ª etapa que
+  //    antes era feita pelo navegador via viewBox, e agora é feita aqui para
+  //    não depender da precisão do rasterizador em zoom profundo.
   toScreenX(x) {
-    return ((x - this.config.xMin) / this.config.xRange) * this.width;
+    const rawX = ((x - this.config.xMin) / this.config.xRange) * this.width;
+    const vb = this.view;
+    return ((rawX - vb.x) / vb.w) * this.width;
   }
 
   toScreenY(y) {
-    return this.height - ((y - this.config.yMin) / this.config.yRange) * this.height;
+    const rawY = this.height - ((y - this.config.yMin) / this.config.yRange) * this.height;
+    const vb = this.view;
+    return ((rawY - vb.y) / vb.h) * this.height;
   }
 
   getViewBox() {
-    return this.svg.getAttribute('viewBox').split(/\s+/).map(Number);
+    return [this.view.x, this.view.y, this.view.w, this.view.h];
   }
 
   setViewBox(vx, vy, vw, vh) {
-    this.svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+    this.view.x = vx;
+    this.view.y = vy;
+    this.view.w = vw;
+    this.view.h = vh;
   }
 
   bindEvents() {
@@ -2421,572 +2521,691 @@ class MathGraph {
 
   // ---- Zoom, Pan e Touch (Liberados também para Trigonometria) ----
 
-  handleWheel(evt) {
-    evt.preventDefault();
-    const vb = this.getViewBox();
-    const zoom = evt.deltaY > 0 ? 1.08 : 0.92;
-    const newW = vb[2] * zoom;
-    const newH = vb[3] * zoom;
-    if (newW < 0.005 || newW > 500000) return;
+  // ---- Helpers de Conversão Real (Screen <-> SVG) ----
 
-    const rect = this.svg.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    clientToSvg(clientX, clientY) {
+      const ctm = this.svg && this.svg.getScreenCTM();
+      if (!ctm) return null;
+      try {
+        // O CTM agora é estável (o viewBox real nunca muda com o zoom), então
+        // essa conversão client -> espaço "bruto" 0..width/0..height é sempre
+        // bem condicionada, mesmo em zoom profundo.
+        const pt = this.svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const raw = pt.matrixTransform(ctm.inverse());
 
-    const mouseX = evt.clientX - rect.left;
-    const mouseY = evt.clientY - rect.top;
-
-    const svgMouseX = vb[0] + (mouseX / rect.width) * vb[2];
-    const svgMouseY = vb[1] + (mouseY / rect.height) * vb[3];
-
-    const newX = svgMouseX - (mouseX / rect.width) * newW;
-    const newY = svgMouseY - (mouseY / rect.height) * newH;
-
-    this.setViewBox(newX, newY, newW, newH);
-    this.scheduleViewUpdate(true);
-  }
-
-  startPan(evt) {
-    if (evt.button !== 0) return;
-    this.isPanning = true;
-    this.startPanX = evt.clientX;
-    this.startPanY = evt.clientY;
-    this.startVb = this.getViewBox();
-    this.svg.style.cursor = 'grabbing';
-  }
-
-  doPan(evt) {
-    if (!this.isPanning) return;
-    const rect = this.svg.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-
-    const dx = evt.clientX - this.startPanX;
-    const dy = evt.clientY - this.startPanY;
-
-    const vbDx = (dx / rect.width) * this.startVb[2];
-    const vbDy = (dy / rect.height) * this.startVb[3];
-
-    this.setViewBox(
-      this.startVb[0] - vbDx,
-      this.startVb[1] - vbDy,
-      this.startVb[2],
-      this.startVb[3]
-    );
-    this.scheduleViewUpdate(true);
-  }
-
-  endPan() {
-    if (!this.isPanning) return;
-    this.isPanning = false;
-    this.svg.style.cursor = 'default';
-    this.scheduleViewUpdate(false);
-  }
-
-  handleTouchStart(evt) {
-    if (evt.touches.length === 2) {
-      evt.preventDefault();
-      const dx = evt.touches[0].clientX - evt.touches[1].clientX;
-      const dy = evt.touches[0].clientY - evt.touches[1].clientY;
-      this.initialPinchDistance = Math.hypot(dx, dy);
-      this.initialPinchViewBox = this.getViewBox();
-      this.isTouchPanning = false;
-    } else if (evt.touches.length === 1) {
-      this.isTouchPanning = true;
-      this.startTouchPanX = evt.touches[0].clientX;
-      this.startTouchPanY = evt.touches[0].clientY;
-      this.startTouchVb = this.getViewBox();
+        // Mapeia de volta para o espaço da janela de zoom/pan virtual
+        // (this.view), que é o espaço que o resto do código espera (o mesmo
+        // que clientToSvg devolvia quando o zoom ainda vivia no viewBox real).
+        const vb = this.view;
+        return {
+          x: vb.x + (raw.x / this.width) * vb.w,
+          y: vb.y + (raw.y / this.height) * vb.h
+        };
+      } catch (e) {
+        return null;
+      }
     }
-  }
 
-  handleTouchMove(evt) {
-    evt.preventDefault();
-    const rect = this.svg.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    getVisibleSvgBounds() {
+      // A janela virtual (this.view) já É a janela visível: o viewBox real do
+      // DOM é fixo, então o CTM não carrega mais informação de zoom. Usá-lo
+      // aqui serviria apenas para compensar letterboxing de aspect-ratio, que
+      // neste layout (w-full h-auto com o mesmo aspect do viewBox) não ocorre.
+      const [vx, vy, vw, vh] = this.getViewBox();
+      return { x: vx, y: vy, w: vw, h: vh, unitsPerPx: vw / this.width };
+    }
 
-    if (evt.touches.length === 2 && this.initialPinchDistance && this.initialPinchViewBox) {
-      const dx = evt.touches[0].clientX - evt.touches[1].clientX;
-      const dy = evt.touches[0].clientY - evt.touches[1].clientY;
-      const currentDistance = Math.hypot(dx, dy);
-      if (currentDistance < 1) return;
+    formatAxisNumber(val, step) {
+      if (Math.abs(val) < step * 1e-4) return '0';
+      if (Math.abs(val) >= 1e6 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4)) {
+        return val.toExponential(1).replace(/\.0e/, 'e');
+      }
+      const decimals = Math.min(8, Math.max(0, Math.ceil(-Math.log10(step)) + 1));
+      return String(parseFloat(val.toFixed(decimals)));
+    }
 
-      const zoomFactor = this.initialPinchDistance / currentDistance;
-      const vb = this.initialPinchViewBox;
-      const newW = vb[2] * zoomFactor;
-      const newH = vb[3] * zoomFactor;
-      if (newW < 0.005 || newW > 500000) return;
+    // ---- Zoom, Pan e Touch (Precisão 1:1 independente da proporção do container) ----
 
-      const centerX = (evt.touches[0].clientX + evt.touches[1].clientX) / 2 - rect.left;
-      const centerY = (evt.touches[0].clientY + evt.touches[1].clientY) / 2 - rect.top;
+    handleWheel(evt) {
+      evt.preventDefault();
+      const vb = this.getViewBox();
+      const zoom = evt.deltaY > 0 ? 1.08 : 0.92;
+      const newW = vb[2] * zoom;
+      const newH = vb[3] * zoom;
+      // Piso elevado de 0.005 para 1e-8: com o zoom agora resolvido em JS
+      // (double precision) em vez de no viewBox real do SVG, erros de
+      // arredondamento visíveis só aparecem perto de ~1e-9/1e-10 (testado
+      // isoladamente). 1e-8 deixa uma margem de segurança confortável —
+      // cerca de 500 mil vezes mais fundo que o piso antigo.
+      if (newW < 1e-8 || newW > 500000) return;
 
-      const svgCenterX = vb[0] + (centerX / rect.width) * vb[2];
-      const svgCenterY = vb[1] + (centerY / rect.height) * vb[3];
+      const svgPt = this.clientToSvg(evt.clientX, evt.clientY);
+      if (!svgPt) return;
 
-      const newX = svgCenterX - (centerX / rect.width) * newW;
-      const newY = svgCenterY - (centerY / rect.height) * newH;
+      const newX = svgPt.x - (svgPt.x - vb[0]) * zoom;
+      const newY = svgPt.y - (svgPt.y - vb[1]) * zoom;
 
       this.setViewBox(newX, newY, newW, newH);
       this.scheduleViewUpdate(true);
-    } else if (evt.touches.length === 1 && this.isTouchPanning) {
-      const dxTouch = evt.touches[0].clientX - this.startTouchPanX;
-      const dyTouch = evt.touches[0].clientY - this.startTouchPanY;
+    }
 
-      const vbDx = (dxTouch / rect.width) * this.startTouchVb[2];
-      const vbDy = (dyTouch / rect.height) * this.startTouchVb[3];
+    zoomBy(factor) {
+      const vb = this.getViewBox();
+      const newW = vb[2] * factor;
+      const newH = vb[3] * factor;
+      // Piso elevado de 0.005 para 1e-8: com o zoom agora resolvido em JS
+      // (double precision) em vez de no viewBox real do SVG, erros de
+      // arredondamento visíveis só aparecem perto de ~1e-9/1e-10 (testado
+      // isoladamente). 1e-8 deixa uma margem de segurança confortável —
+      // cerca de 500 mil vezes mais fundo que o piso antigo.
+      if (newW < 1e-8 || newW > 500000) return;
+
+      const newX = vb[0] + (vb[2] - newW) / 2;
+      const newY = vb[1] + (vb[3] - newH) / 2;
+
+      this.setViewBox(newX, newY, newW, newH);
+      this.scheduleViewUpdate(false);
+    }
+
+    startPan(evt) {
+      if (evt.button !== 0) return;
+      const rect = this.svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      this.isPanning = true;
+      this.startPanX = evt.clientX;
+      this.startPanY = evt.clientY;
+      this.startVb = this.getViewBox();
+      // Pixels de CSS -> unidades do espaço bruto (pré-recorte): como o
+      // viewBox real do <svg> é fixo, o CTM já não reflete mais o zoom
+      // sozinho — por isso o fator inclui vb.w/vb.h (a largura/altura da
+      // janela matemática atual), recalculado a cada início de arrasto.
+      this.startPanUnitsPerPxX = this.startVb[2] / rect.width;
+      this.startPanUnitsPerPxY = this.startVb[3] / rect.height;
+      this.svg.style.cursor = 'grabbing';
+    }
+
+    doPan(evt) {
+      if (!this.isPanning) return;
+      const dx = evt.clientX - this.startPanX;
+      const dy = evt.clientY - this.startPanY;
+
+      const vbDx = dx * this.startPanUnitsPerPxX;
+      const vbDy = dy * this.startPanUnitsPerPxY;
 
       this.setViewBox(
-        this.startTouchVb[0] - vbDx,
-        this.startTouchVb[1] - vbDy,
-        this.startTouchVb[2],
-        this.startTouchVb[3]
+        this.startVb[0] - vbDx,
+        this.startVb[1] - vbDy,
+        this.startVb[2],
+        this.startVb[3]
       );
       this.scheduleViewUpdate(true);
     }
-  }
 
-  handleTouchEnd(evt) {
-    if (evt.touches.length < 2) {
-      this.initialPinchDistance = null;
-      this.initialPinchViewBox = null;
-    }
-    if (evt.touches.length === 0) {
-      this.isTouchPanning = false;
-    }
-    this.scheduleViewUpdate(false);
-  }
-
-  resetZoom() {
-    this.setViewBox(0, 0, this.width, this.height);
-    this.scheduleViewUpdate(false);
-  }
-
-  // ---- Atualização Dinâmica: Grade (incluindo π) + Reamostragem Estilo Desmos ----
-
-  scheduleViewUpdate(interacting) {
-    this.isInteracting = interacting;
-    if (this.settleTimer) clearTimeout(this.settleTimer);
-
-    if (!this.rafViewTimer) {
-      this.rafViewTimer = requestAnimationFrame(() => {
-        this.updateDynamicGrid();
-        this.resamplePaths();
-        this.rafViewTimer = null;
-      });
+    endPan() {
+      if (!this.isPanning) return;
+      this.isPanning = false;
+      this.svg.style.cursor = 'default';
+      this.scheduleViewUpdate(false);
     }
 
-    if (interacting) {
-      this.settleTimer = setTimeout(() => {
-        this.isInteracting = false;
-        this.resamplePaths();
-      }, 110);
-    }
-  }
-
-  computeStepX(visibleSpanX) {
-    if (this.config.isTrig) {
-      const targetPi = visibleSpanX / (8 * Math.PI);
-      const piSteps = [1 / 64, 1 / 48, 1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1, 2, 4, 8];
-      for (const s of piSteps) {
-        if (s >= targetPi) return s * Math.PI;
+    handleTouchStart(evt) {
+      if (evt.touches.length === 2) {
+        evt.preventDefault();
+        const dx = evt.touches[0].clientX - evt.touches[1].clientX;
+        const dy = evt.touches[0].clientY - evt.touches[1].clientY;
+        this.initialPinchDistance = Math.hypot(dx, dy);
+        this.initialPinchViewBox = this.getViewBox();
+        const midX = (evt.touches[0].clientX + evt.touches[1].clientX) / 2;
+        const midY = (evt.touches[0].clientY + evt.touches[1].clientY) / 2;
+        this.initialPinchSvgCenter = this.clientToSvg(midX, midY);
+        this.isTouchPanning = false;
+      } else if (evt.touches.length === 1) {
+        const rect = this.svg.getBoundingClientRect();
+        this.isTouchPanning = true;
+        this.startTouchPanX = evt.touches[0].clientX;
+        this.startTouchPanY = evt.touches[0].clientY;
+        this.startTouchVb = this.getViewBox();
+        // Mesmo raciocínio de startPan: o fator precisa refletir o zoom atual
+        // (vb.w/vb.h), já que o CTM real não muda mais sozinho.
+        this.startTouchUnitsPerPxX = rect.width ? (this.startTouchVb[2] / rect.width) : 1;
+        this.startTouchUnitsPerPxY = rect.height ? (this.startTouchVb[3] / rect.height) : 1;
       }
-      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(targetPi, 1e-9))));
-      const mult = (targetPi / mag > 5) ? 10 : (targetPi / mag > 2 ? 5 : (targetPi / mag > 1 ? 2 : 1));
-      return mult * mag * Math.PI;
     }
 
-    const raw = visibleSpanX / 8;
-    const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
-    return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
-  }
+    handleTouchMove(evt) {
+      evt.preventDefault();
 
-  computeStepY(visibleSpanY) {
-    const raw = visibleSpanY / 6;
-    const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
-    return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
-  }
+      if (evt.touches.length === 2 && this.initialPinchDistance && this.initialPinchViewBox) {
+        const dx = evt.touches[0].clientX - evt.touches[1].clientX;
+        const dy = evt.touches[0].clientY - evt.touches[1].clientY;
+        const currentDistance = Math.hypot(dx, dy);
+        if (currentDistance < 1) return;
 
-  updateDynamicGrid() {
-    const gridGroup = this.svg.querySelector('.dynamic-grid-group');
-    if (!gridGroup) return;
+        const zoomFactor = this.initialPinchDistance / currentDistance;
+        const vb = this.initialPinchViewBox;
+        const newW = vb[2] * zoomFactor;
+        const newH = vb[3] * zoomFactor;
+        // Piso elevado de 0.005 para 1e-8: com o zoom agora resolvido em JS
+      // (double precision) em vez de no viewBox real do SVG, erros de
+      // arredondamento visíveis só aparecem perto de ~1e-9/1e-10 (testado
+      // isoladamente). 1e-8 deixa uma margem de segurança confortável —
+      // cerca de 500 mil vezes mais fundo que o piso antigo.
+      if (newW < 1e-8 || newW > 500000) return;
 
-    const [vx, vy, vw, vh] = this.getViewBox();
-    if (!isFinite(vw) || !isFinite(vh) || vw <= 0 || vh <= 0) return;
+        const center = this.initialPinchSvgCenter || {
+          x: vb[0] + vb[2] / 2,
+          y: vb[1] + vb[3] / 2
+        };
 
-    const { xMin, xRange, yMin, yRange, isTrig } = this.config;
-    const xAxisY = this.toScreenY(0);
-    const yAxisX = this.toScreenX(0);
+        const newX = center.x - (center.x - vb[0]) * zoomFactor;
+        const newY = center.y - (center.y - vb[1]) * zoomFactor;
 
-    const mathXMin = xMin + (vx / this.width) * xRange;
-    const mathXMax = xMin + ((vx + vw) / this.width) * xRange;
-    const mathYMax = yMin + ((this.height - vy) / this.height) * yRange;
-    const mathYMin = yMin + ((this.height - (vy + vh)) / this.height) * yRange;
+        this.setViewBox(newX, newY, newW, newH);
+        this.scheduleViewUpdate(true);
+      } else if (evt.touches.length === 1 && this.isTouchPanning) {
+        const dxTouch = evt.touches[0].clientX - this.startTouchPanX;
+        const dyTouch = evt.touches[0].clientY - this.startTouchPanY;
 
-    const visibleSpanX = mathXMax - mathXMin;
-    const visibleSpanY = mathYMax - mathYMin;
-    if (!isFinite(visibleSpanX) || visibleSpanX <= 0 || !isFinite(visibleSpanY) || visibleSpanY <= 0) return;
+        const vbDx = dxTouch * this.startTouchUnitsPerPxX;
+        const vbDy = dyTouch * this.startTouchUnitsPerPxY;
 
-    const xStep = this.computeStepX(visibleSpanX);
-    const yStep = this.computeStepY(visibleSpanY);
-    if (!isFinite(xStep) || xStep <= 0 || !isFinite(yStep) || yStep <= 0) return;
-
-    const currentScale = vw / this.width;
-    const fontSize = 10 * currentScale;
-    const yLineTop = vy - vh;
-    const yLineBot = vy + vh * 2;
-    const xLineLeft = vx - vw;
-    const xLineRight = vx + vw * 2;
-
-    const mainAxisX = this.svg.querySelector('.main-axis-x');
-    const mainAxisY = this.svg.querySelector('.main-axis-y');
-    if (mainAxisX) {
-      mainAxisX.setAttribute('x1', xLineLeft);
-      mainAxisX.setAttribute('x2', xLineRight);
-    }
-    if (mainAxisY) {
-      mainAxisY.setAttribute('y1', yLineTop);
-      mainAxisY.setAttribute('y2', yLineBot);
-    }
-
-    const cx = this.svg.querySelector('.crosshair-x');
-    const cy = this.svg.querySelector('.crosshair-y');
-    if (cx) { cx.setAttribute('x1', xLineLeft); cx.setAttribute('x2', xLineRight); }
-    if (cy) { cy.setAttribute('y1', yLineTop); cy.setAttribute('y2', yLineBot); }
-
-    let html = '';
-
-    const labelXAxisY = Math.min(Math.max(xAxisY, vy + 12 * currentScale), vy + vh - 22 * currentScale);
-    const labelYAxisX = Math.min(Math.max(yAxisX, vx + 34 * currentScale), vx + vw - 12 * currentScale);
-
-    const startX = Math.ceil(mathXMin / xStep) * xStep;
-    let guardX = 0;
-    for (let i = startX; i <= mathXMax + xStep * 0.001 && guardX++ < 60; i += xStep) {
-      if (Math.abs(i) < xStep * 1e-4) continue;
-      const tx = this.toScreenX(i);
-      const label = isTrig ? formatRadian(i) : parseFloat(i.toFixed(6));
-      html += `<line x1="${tx}" y1="${yLineTop}" x2="${tx}" y2="${yLineBot}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
-      html += `<line x1="${tx}" y1="${xAxisY - 4 * currentScale}" x2="${tx}" y2="${xAxisY + 4 * currentScale}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
-      html += `<text x="${tx}" y="${labelXAxisY + 15 * currentScale}" fill="#94a3b8" font-size="${fontSize}" text-anchor="middle">${label}</text>`;
-    }
-
-    const startY = Math.ceil(mathYMin / yStep) * yStep;
-    let guardY = 0;
-    for (let j = startY; j <= mathYMax + yStep * 0.001 && guardY++ < 60; j += yStep) {
-      if (Math.abs(j) < yStep * 1e-4) continue;
-      const ty = this.toScreenY(j);
-      const label = parseFloat(j.toFixed(6));
-      html += `<line x1="${xLineLeft}" y1="${ty}" x2="${xLineRight}" y2="${ty}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
-      html += `<line x1="${yAxisX - 4 * currentScale}" y1="${ty}" x2="${yAxisX + 4 * currentScale}" y2="${ty}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
-      html += `<text x="${labelYAxisX - 8 * currentScale}" y="${ty + 3.5 * currentScale}" fill="#94a3b8" font-size="${fontSize}" text-anchor="end">${label}</text>`;
-    }
-
-    html += `<text x="${yAxisX - 6 * currentScale}" y="${xAxisY + 13 * currentScale}" fill="#94a3b8" font-size="${fontSize}" text-anchor="end">0</text>`;
-    gridGroup.innerHTML = html;
-
-    const labelX = this.svg.querySelector('.axis-label-x');
-    const labelY = this.svg.querySelector('.axis-label-y');
-    if (labelX) {
-      labelX.setAttribute('x', vx + vw - 14 * currentScale);
-      labelX.setAttribute('y', labelXAxisY - 8 * currentScale);
-      labelX.setAttribute('font-size', 12 * currentScale);
-    }
-    if (labelY) {
-      labelY.setAttribute('x', labelYAxisX + 10 * currentScale);
-      labelY.setAttribute('y', vy + 15 * currentScale);
-      labelY.setAttribute('font-size', 12 * currentScale);
-    }
-
-    this.svg.querySelectorAll('.graph-root-point, .snap-dot, .snap-halo').forEach(ponto => {
-      const baseR = parseFloat(ponto.getAttribute('data-base-r'));
-      if (!isNaN(baseR)) {
-        ponto.setAttribute('r', baseR * currentScale);
+        this.setViewBox(
+          this.startTouchVb[0] - vbDx,
+          this.startTouchVb[1] - vbDy,
+          this.startTouchVb[2],
+          this.startTouchVb[3]
+        );
+        this.scheduleViewUpdate(true);
       }
-    });
-  }
+    }
 
-  resamplePaths() {
-    const [vx, vy, vw, vh] = this.getViewBox();
-    if (!isFinite(vw) || !isFinite(vh) || vw <= 0 || vh <= 0) return;
+    handleTouchEnd(evt) {
+      if (evt.touches.length < 2) {
+        this.initialPinchDistance = null;
+        this.initialPinchViewBox = null;
+        this.initialPinchSvgCenter = null;
+      }
+      if (evt.touches.length === 0) {
+        this.isTouchPanning = false;
+      }
+      this.scheduleViewUpdate(false);
+    }
 
-    const { funcs, axisVar, xMin, xRange, yMin, yRange } = this.config;
-    const mathXMin = xMin + (vx / this.width) * xRange;
-    const mathXMax = xMin + ((vx + vw) / this.width) * xRange;
-    const mathYMax = yMin + ((this.height - vy) / this.height) * yRange;
-    const mathYMin = yMin + ((this.height - (vy + vh)) / this.height) * yRange;
+    resetZoom() {
+      this.setViewBox(0, 0, this.width, this.height);
+      this.scheduleViewUpdate(false);
+    }
 
-    const visXSpan = mathXMax - mathXMin;
-    const visYSpan = mathYMax - mathYMin;
-    const sampleMin = mathXMin - visXSpan * 0.15;
-    const sampleMax = mathXMax + visXSpan * 0.15;
+    // ---- Atualização Dinâmica: Grade (edge-to-edge) + Reamostragem ----
 
-    const minSyBound = vy - vh * 10;
-    const maxSyBound = vy + vh * 11;
+    scheduleViewUpdate(interacting) {
+      this.isInteracting = interacting;
+      if (this.settleTimer) clearTimeout(this.settleTimer);
 
-    for (let k = 0; k < funcs.length; k++) {
-      const fObj = funcs[k];
-      const pathReEl = this.svg.querySelector(`[data-graph-path-re="${k}"]`);
-      const pathImEl = this.svg.querySelector(`[data-graph-path-im="${k}"]`);
-      if (!pathReEl && !pathImEl) continue;
+      // Remove clip-path/animação inicial para não cortar caminhos reamostrados
+      this.svg.querySelectorAll('.anim-draw').forEach(el => el.classList.remove('anim-draw'));
 
-      const steps = (fObj.nerdObj && this.isInteracting) ? 160 : (this.isInteracting ? 400 : 720);
-      const dx = (sampleMax - sampleMin) / steps;
-
-      let dRe = '';
-      let dIm = '';
-      let firstRe = true;
-      let firstIm = true;
-      let prevRe = NaN;
-      let prevIm = NaN;
-
-      for (let i = 0; i <= steps; i++) {
-        const x = sampleMin + i * dx;
-        let yRe = NaN, yIm = 0, isReal = true;
-
-        if (fObj.isIntegral) {
-          const originalLog = Math.log;
-          try {
-            Math.log = (v) => originalLog(Math.abs(v));
-            yRe = fObj.eval(x);
-          } catch (e) {} finally {
-            Math.log = originalLog;
-          }
-        } else {
-          try { yRe = fObj.eval(x); } catch (e) {}
-        }
-
-        if ((isNaN(yRe) || !isFinite(yRe)) && fObj.nerdObj) {
-          try {
-            const valText = fObj.nerdObj.evaluate({ [axisVar]: x }).text('decimals');
-            const complexData = extrairComplexoNerdamer(valText);
-            yRe = complexData.re;
-            yIm = complexData.im;
-            isReal = Math.abs(yIm) < 1e-7;
-          } catch (e) { yRe = NaN; }
-        }
-
-        if (!isNaN(yRe) && isFinite(yRe)) {
-          if (!firstRe && !isNaN(prevRe)) {
-            const jumpRe = Math.abs(yRe - prevRe);
-            if (jumpRe > visYSpan * 1.5 && ((yRe > mathYMax && prevRe < mathYMin) || (yRe < mathYMin && prevRe > mathYMax) || jumpRe > visYSpan * 4)) {
-              firstRe = true;
-            }
-          }
-
-          const sx = this.toScreenX(x);
-          const syRe = this.toScreenY(yRe);
-          if (syRe >= minSyBound && syRe <= maxSyBound) {
-            dRe += firstRe ? `M ${sx} ${syRe}` : ` L ${sx} ${syRe}`;
-            firstRe = false;
-          } else {
-            firstRe = true;
-          }
-          prevRe = yRe;
-
-          if (!isReal && !isNaN(yIm) && isFinite(yIm)) {
-            if (!firstIm && !isNaN(prevIm)) {
-              const jumpIm = Math.abs(yIm - prevIm);
-              if (jumpIm > visYSpan * 1.5) firstIm = true;
-            }
-            const syIm = this.toScreenY(yIm);
-            if (syIm >= minSyBound && syIm <= maxSyBound) {
-              dIm += firstIm ? `M ${sx} ${syIm}` : ` L ${sx} ${syIm}`;
-              firstIm = false;
-            } else {
-              firstIm = true;
-            }
-            prevIm = yIm;
-          } else {
-            firstIm = true;
-            prevIm = NaN;
-          }
-        } else {
-          firstRe = true;
-          firstIm = true;
-          prevRe = NaN;
-          prevIm = NaN;
-        }
+      if (!this.rafViewTimer) {
+        this.rafViewTimer = requestAnimationFrame(() => {
+          this.updateDynamicGrid();
+          this.resamplePaths();
+          this.rafViewTimer = null;
+        });
       }
 
-      if (pathReEl) pathReEl.setAttribute('d', dRe);
-      if (pathImEl) pathImEl.setAttribute('d', dIm);
+      if (interacting) {
+        this.settleTimer = setTimeout(() => {
+          this.isInteracting = false;
+          this.resamplePaths();
+        }, 110);
+      }
     }
-  }
 
-  // ---- Ponto Magnético (Snap-to-curve) & Rastreador ----
-
-  hideCrosshairsAndSnap() {
-    const cx = this.svg.querySelector('.crosshair-x');
-    const cy = this.svg.querySelector('.crosshair-y');
-    const snap = this.svg.querySelector('.snap-indicator');
-    if (cx) cx.style.opacity = '0';
-    if (cy) cy.style.opacity = '0';
-    if (snap) snap.style.opacity = '0';
-  }
-
-  trackCoordinates(evt) {
-    if (this.isPanning) return;
-    if (this.rafTrackTimer) cancelAnimationFrame(this.rafTrackTimer);
-
-    this.rafTrackTimer = requestAnimationFrame(() => {
-      const tracker = this.root.querySelector('.coord-tracker');
-      if (!tracker) return;
-
-      const ctm = this.svg.getScreenCTM();
-      if (!ctm) return;
-
-      const pt = this.svg.createSVGPoint();
-      pt.x = evt.clientX;
-      pt.y = evt.clientY;
-      const cursorPt = pt.matrixTransform(ctm.inverse());
-
-      const [vx, vy, vw, vh] = this.getViewBox();
-      const currentScale = vw / this.width;
-      const { xMin, xRange, yMin, yRange, funcs, specialPoints, isTrig } = this.config;
-
-      const mathX = xMin + (cursorPt.x / this.width) * xRange;
-      const mathY = yMin + ((this.height - cursorPt.y) / this.height) * yRange;
-
-      const mainRe = this.svg.querySelector('[data-graph-path-re="0"]');
-      const mainIm = this.svg.querySelector('[data-graph-path-im="0"]');
-      const isMainActive =
-        (mainRe && mainRe.getAttribute('data-active') !== 'false') ||
-        (mainIm && mainIm.getAttribute('data-active') !== 'false');
-
-      let snapped = null;
-      let targetSvgX = cursorPt.x;
-      let targetSvgY = cursorPt.y;
-      let fxVal = null;
-
-      if (isMainActive && funcs[0]) {
-        const snapRadiusSvg = 18 * currentScale;
-        let bestDist = Infinity;
-
-        for (const sp of specialPoints) {
-          if (!this.isPointGroupActive(sp.kind)) continue;
-          const sx = this.toScreenX(sp.x);
-          const sy = this.toScreenY(sp.y);
-          const dist = Math.hypot(sx - cursorPt.x, sy - cursorPt.y);
-          if (dist < snapRadiusSvg && dist < bestDist) {
-            bestDist = dist;
-            snapped = sp;
-          }
+    computeStepX(visibleSpanX) {
+      if (this.config.isTrig) {
+        const targetPi = visibleSpanX / (8 * Math.PI);
+        const piSteps = [1 / 64, 1 / 48, 1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1, 2, 4, 8];
+        for (const s of piSteps) {
+          if (s >= targetPi) return s * Math.PI;
         }
+        const mag = Math.pow(10, Math.floor(Math.log10(Math.max(targetPi, 1e-9))));
+        const mult = (targetPi / mag > 5) ? 10 : (targetPi / mag > 2 ? 5 : (targetPi / mag > 1 ? 2 : 1));
+        return mult * mag * Math.PI;
+      }
 
-        if (snapped) {
-          fxVal = snapped.y;
-          targetSvgX = this.toScreenX(snapped.x);
-          targetSvgY = this.toScreenY(snapped.y);
-        } else {
-          try { fxVal = funcs[0].eval(mathX); } catch (e) {}
-        }
+      const raw = visibleSpanX / 8;
+      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
+      return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
+    }
+
+    computeStepY(visibleSpanY) {
+      const raw = visibleSpanY / 6;
+      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
+      return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
+    }
+
+    updateDynamicGrid() {
+      const gridGroup = this.svg.querySelector('.dynamic-grid-group');
+      if (!gridGroup) return;
+
+      const { x: vx, y: vy, w: vw, h: vh } = this.getVisibleSvgBounds();
+      if (!isFinite(vw) || !isFinite(vh) || vw <= 0 || vh <= 0) return;
+
+      const { xMin, xRange, yMin, yRange, isTrig } = this.config;
+      // xAxisY/yAxisX (via toScreenX/toScreenY) já vêm no espaço final fixo
+      // (0..width / 0..height) — é esse o único espaço em que o <svg>
+      // realmente desenha agora, já que seu viewBox não muda mais com o zoom.
+      const xAxisY = this.toScreenY(0);
+      const yAxisX = this.toScreenX(0);
+
+      const mathXMin = xMin + (vx / this.width) * xRange;
+      const mathXMax = xMin + ((vx + vw) / this.width) * xRange;
+      const mathYMax = yMin + ((this.height - vy) / this.height) * yRange;
+      const mathYMin = yMin + ((this.height - (vy + vh)) / this.height) * yRange;
+
+      const visibleSpanX = mathXMax - mathXMin;
+      const visibleSpanY = mathYMax - mathYMin;
+      if (!isFinite(visibleSpanX) || visibleSpanX <= 0 || !isFinite(visibleSpanY) || visibleSpanY <= 0) return;
+
+      const xStep = this.computeStepX(visibleSpanX);
+      const yStep = this.computeStepY(visibleSpanY);
+      if (!isFinite(xStep) || xStep <= 0 || !isFinite(yStep) || yStep <= 0) return;
+
+      // Sem unitsPerPx: como o viewBox real é fixo, 1 unidade do espaço final
+      // sempre corresponde ao mesmo tanto de pixel de tela, em qualquer zoom —
+      // os valores abaixo já são os mesmos usados na renderização estática
+      // original (sem zoom).
+      const fontSize = 10;
+      const yLineTop = -this.height;
+      const yLineBot = this.height * 2;
+      const xLineLeft = -this.width;
+      const xLineRight = this.width * 2;
+
+      const mainAxisX = this.svg.querySelector('.main-axis-x');
+      const mainAxisY = this.svg.querySelector('.main-axis-y');
+      if (mainAxisX) {
+        // x1/x2 cuidam do comprimento (sempre a mesma folga); y1/y2 é onde a
+        // linha cruza o eixo Y — isso MUDA a cada pan/zoom (é xAxisY, não uma
+        // constante), e estava ficando parado no valor da renderização
+        // estática inicial, daí o eixo "andar sozinho" pela tela.
+        mainAxisX.setAttribute('x1', xLineLeft);
+        mainAxisX.setAttribute('x2', xLineRight);
+        mainAxisX.setAttribute('y1', xAxisY);
+        mainAxisX.setAttribute('y2', xAxisY);
+      }
+      if (mainAxisY) {
+        mainAxisY.setAttribute('y1', yLineTop);
+        mainAxisY.setAttribute('y2', yLineBot);
+        mainAxisY.setAttribute('x1', yAxisX);
+        mainAxisY.setAttribute('x2', yAxisX);
       }
 
       const cx = this.svg.querySelector('.crosshair-x');
       const cy = this.svg.querySelector('.crosshair-y');
-      if (cx && cy) {
-        cx.setAttribute('y1', snapped ? targetSvgY : cursorPt.y);
-        cx.setAttribute('y2', snapped ? targetSvgY : cursorPt.y);
-        cy.setAttribute('x1', snapped ? targetSvgX : cursorPt.x);
-        cy.setAttribute('x2', snapped ? targetSvgX : cursorPt.x);
-        cx.style.opacity = snapped ? '0.9' : '0.65';
-        cy.style.opacity = snapped ? '0.9' : '0.65';
+      if (cx) { cx.setAttribute('x1', xLineLeft); cx.setAttribute('x2', xLineRight); }
+      if (cy) { cy.setAttribute('y1', yLineTop); cy.setAttribute('y2', yLineBot); }
+
+      let html = '';
+
+      const labelXAxisY = Math.min(Math.max(xAxisY, 14), this.height - 22);
+      const labelYAxisX = Math.min(Math.max(yAxisX, 42), this.width - 12);
+
+      const startX = Math.ceil(mathXMin / xStep) * xStep;
+      let guardX = 0;
+      for (let i = startX; i <= mathXMax + xStep * 0.001 && guardX++ < 80; i += xStep) {
+        if (Math.abs(i) < xStep * 1e-4) continue;
+        const tx = this.toScreenX(i);
+        const label = isTrig ? formatRadian(i) : this.formatAxisNumber(i, xStep);
+        html += `<line x1="${tx}" y1="${yLineTop}" x2="${tx}" y2="${yLineBot}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
+        html += `<line x1="${tx}" y1="${xAxisY - 4}" x2="${tx}" y2="${xAxisY + 4}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
+        html += `<text x="${tx}" y="${labelXAxisY + 15}" fill="#94a3b8" font-size="${fontSize}" text-anchor="middle">${label}</text>`;
       }
 
-      const snapGroup = this.svg.querySelector('.snap-indicator');
-      const snapDot = this.svg.querySelector('.snap-dot');
-      const snapHalo = this.svg.querySelector('.snap-halo');
-      if (snapGroup && snapDot && snapHalo) {
-        if (isMainActive && fxVal !== null && !isNaN(fxVal) && isFinite(fxVal)) {
-          const dotX = snapped ? targetSvgX : cursorPt.x;
-          const dotY = this.toScreenY(fxVal);
-          const inVerticalView = dotY >= vy - vh * 0.5 && dotY <= vy + vh * 1.5;
+      const startY = Math.ceil(mathYMin / yStep) * yStep;
+      let guardY = 0;
+      for (let j = startY; j <= mathYMax + yStep * 0.001 && guardY++ < 80; j += yStep) {
+        if (Math.abs(j) < yStep * 1e-4) continue;
+        const ty = this.toScreenY(j);
+        const label = this.formatAxisNumber(j, yStep);
+        html += `<line x1="${xLineLeft}" y1="${ty}" x2="${xLineRight}" y2="${ty}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
+        html += `<line x1="${yAxisX - 4}" y1="${ty}" x2="${yAxisX + 4}" y2="${ty}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
+        html += `<text x="${labelYAxisX - 8}" y="${ty + 3.5}" fill="#94a3b8" font-size="${fontSize}" text-anchor="end">${label}</text>`;
+      }
 
-          if (inVerticalView) {
-            const colorMap = {
-              root: '#ef4444',
-              max: '#f59e0b',
-              min: '#ec4899',
-              inflection: '#06b6d4',
-              yint: '#10b981'
-            };
-            const fillColor = snapped ? (colorMap[snapped.kind] || '#10b981') : '#10b981';
-            snapDot.setAttribute('cx', dotX);
-            snapDot.setAttribute('cy', dotY);
-            snapDot.setAttribute('fill', fillColor);
-            snapDot.setAttribute('r', (snapped ? 5.5 : 4) * currentScale);
+      if (yAxisX >= 0 && yAxisX <= this.width && xAxisY >= 0 && xAxisY <= this.height) {
+        html += `<text x="${yAxisX - 6}" y="${xAxisY + 13}" fill="#94a3b8" font-size="${fontSize}" text-anchor="end">0</text>`;
+      }
+      gridGroup.innerHTML = html;
 
-            snapHalo.setAttribute('cx', dotX);
-            snapHalo.setAttribute('cy', dotY);
-            snapHalo.setAttribute('fill', fillColor);
-            snapHalo.setAttribute('r', (snapped ? 11 : 8) * currentScale);
+      const labelX = this.svg.querySelector('.axis-label-x');
+      const labelY = this.svg.querySelector('.axis-label-y');
+      if (labelX) {
+        labelX.setAttribute('x', this.width - 14);
+        labelX.setAttribute('y', labelXAxisY - 8);
+        labelX.setAttribute('font-size', 12);
+      }
+      if (labelY) {
+        labelY.setAttribute('x', labelYAxisX + 10);
+        labelY.setAttribute('y', 15);
+        labelY.setAttribute('font-size', 12);
+      }
 
-            snapGroup.style.opacity = '1';
+      // Antes, a posição desses marcadores era "fixa" matematicamente e quem
+      // fazia o zoom visual era o viewBox real do <svg>. Agora que o zoom é
+      // resolvido em JS com o viewBox fixo, cada marcador precisa ser
+      // reposicionado aqui a partir da sua coordenada matemática guardada.
+      this.svg.querySelectorAll('.graph-root-point').forEach(ponto => {
+        const mx = parseFloat(ponto.getAttribute('data-math-x'));
+        const my = parseFloat(ponto.getAttribute('data-math-y'));
+        if (!isNaN(mx) && !isNaN(my)) {
+          ponto.setAttribute('cx', this.toScreenX(mx));
+          ponto.setAttribute('cy', this.toScreenY(my));
+        }
+        const baseR = parseFloat(ponto.getAttribute('data-base-r'));
+        if (!isNaN(baseR)) ponto.setAttribute('r', baseR);
+      });
+
+      this.svg.querySelectorAll('.snap-dot, .snap-halo').forEach(ponto => {
+        const baseR = parseFloat(ponto.getAttribute('data-base-r'));
+        if (!isNaN(baseR)) ponto.setAttribute('r', baseR);
+      });
+    }
+
+    resamplePaths() {
+      const { x: vx, y: vy, w: vw, h: vh } = this.getVisibleSvgBounds();
+      if (!isFinite(vw) || !isFinite(vh) || vw <= 0 || vh <= 0) return;
+
+      const { funcs, axisVar, xMin, xRange, yMin, yRange } = this.config;
+      const mathXMin = xMin + (vx / this.width) * xRange;
+      const mathXMax = xMin + ((vx + vw) / this.width) * xRange;
+      const mathYMax = yMin + ((this.height - vy) / this.height) * yRange;
+      const mathYMin = yMin + ((this.height - (vy + vh)) / this.height) * yRange;
+
+      const visXSpan = mathXMax - mathXMin;
+      const visYSpan = mathYMax - mathYMin;
+      const sampleMin = mathXMin - visXSpan * 0.15;
+      const sampleMax = mathXMax + visXSpan * 0.15;
+
+      // syRe/syIm (abaixo) vêm de toScreenY, que agora já devolve coordenadas no
+      // espaço final fixo (0..height) — a janela atual sempre ocupa exatamente
+      // esse intervalo, então a folga de "10 janelas acima / 11 abaixo" vira
+      // uma constante, sem depender de vy/vh.
+      const minSyBound = -this.height * 10;
+      const maxSyBound = this.height * 11;
+
+      for (let k = 0; k < funcs.length; k++) {
+        const fObj = funcs[k];
+        const pathReEl = this.svg.querySelector(`[data-graph-path-re="${k}"]`);
+        const pathImEl = this.svg.querySelector(`[data-graph-path-im="${k}"]`);
+        if (!pathReEl && !pathImEl) continue;
+
+        const steps = (fObj.nerdObj && this.isInteracting) ? 160 : (this.isInteracting ? 400 : 720);
+        const dx = (sampleMax - sampleMin) / steps;
+
+        let dRe = '';
+        let dIm = '';
+        let firstRe = true;
+        let firstIm = true;
+        let prevRe = NaN;
+        let prevIm = NaN;
+
+        for (let i = 0; i <= steps; i++) {
+          const x = sampleMin + i * dx;
+          let yRe = NaN, yIm = 0, isReal = true;
+
+          if (fObj.isIntegral) {
+            const originalLog = Math.log;
+            try {
+              Math.log = (v) => originalLog(Math.abs(v));
+              yRe = fObj.eval(x);
+            } catch (e) {} finally {
+              Math.log = originalLog;
+            }
+          } else {
+            try { yRe = fObj.eval(x); } catch (e) {}
+          }
+
+          if ((isNaN(yRe) || !isFinite(yRe)) && fObj.nerdObj) {
+            try {
+              const valText = fObj.nerdObj.evaluate({ [axisVar]: x }).text('decimals');
+              const complexData = extrairComplexoNerdamer(valText);
+              yRe = complexData.re;
+              yIm = complexData.im;
+              isReal = Math.abs(yIm) < 1e-7;
+            } catch (e) { yRe = NaN; }
+          }
+
+          if (!isNaN(yRe) && isFinite(yRe)) {
+            if (!firstRe && !isNaN(prevRe)) {
+              // Piso de ruído: em zoom profundo, visYSpan encolhe sem limite, mas o
+              // erro de ponto flutuante da própria avaliação da função (eval numérico
+              // ou fallback via Nerdamer) não encolhe junto. Sem esse piso, qualquer
+              // ruído residual entre dois pontos passa a ser lido como "assíntota" e
+              // o traçado é quebrado em quase todo ponto, fazendo a curva sumir.
+              const noiseFloor = Math.max(Math.abs(yRe), Math.abs(prevRe), 1) * 1e-9;
+              const effectiveSpan = Math.max(visYSpan, noiseFloor);
+
+              const jumpRe = Math.abs(yRe - prevRe);
+              const signFlipAsymptote = (yRe * prevRe < 0) && jumpRe > effectiveSpan * 0.9;
+              const hugeJump = jumpRe > effectiveSpan * 1.5 && (
+                (yRe > mathYMax && prevRe < mathYMin) ||
+                (yRe < mathYMin && prevRe > mathYMax) ||
+                jumpRe > effectiveSpan * 4
+              );
+              if (signFlipAsymptote || hugeJump) {
+                firstRe = true;
+              }
+            }
+
+            const sx = this.toScreenX(x);
+            const syRe = this.toScreenY(yRe);
+            if (syRe >= minSyBound && syRe <= maxSyBound) {
+              dRe += firstRe ? `M ${sx} ${syRe}` : ` L ${sx} ${syRe}`;
+              firstRe = false;
+            } else {
+              firstRe = true;
+            }
+            prevRe = yRe;
+
+            if (!isReal && !isNaN(yIm) && isFinite(yIm)) {
+              if (!firstIm && !isNaN(prevIm)) {
+                const jumpIm = Math.abs(yIm - prevIm);
+                const noiseFloorIm = Math.max(Math.abs(yIm), Math.abs(prevIm), 1) * 1e-9;
+                if (jumpIm > Math.max(visYSpan, noiseFloorIm) * 1.2) firstIm = true;
+              }
+              const syIm = this.toScreenY(yIm);
+              if (syIm >= minSyBound && syIm <= maxSyBound) {
+                dIm += firstIm ? `M ${sx} ${syIm}` : ` L ${sx} ${syIm}`;
+                firstIm = false;
+              } else {
+                firstIm = true;
+              }
+              prevIm = yIm;
+            } else {
+              firstIm = true;
+              prevIm = NaN;
+            }
+          } else {
+            firstRe = true;
+            firstIm = true;
+            prevRe = NaN;
+            prevIm = NaN;
+          }
+        }
+
+        if (pathReEl) pathReEl.setAttribute('d', dRe);
+        if (pathImEl) pathImEl.setAttribute('d', dIm);
+      }
+    }
+
+    // ---- Ponto Magnético (Snap-to-curve) & Rastreador ----
+
+    hideCrosshairsAndSnap() {
+      const cx = this.svg.querySelector('.crosshair-x');
+      const cy = this.svg.querySelector('.crosshair-y');
+      const snap = this.svg.querySelector('.snap-indicator');
+      if (cx) cx.style.opacity = '0';
+      if (cy) cy.style.opacity = '0';
+      if (snap) snap.style.opacity = '0';
+    }
+
+    trackCoordinates(evt) {
+      if (this.isPanning) return;
+      const clientX = evt.clientX;
+      const clientY = evt.clientY;
+      if (this.rafTrackTimer) cancelAnimationFrame(this.rafTrackTimer);
+
+      this.rafTrackTimer = requestAnimationFrame(() => {
+        const tracker = this.root.querySelector('.coord-tracker');
+        if (!tracker) return;
+
+        const cursorPt = this.clientToSvg(clientX, clientY);
+        if (!cursorPt) return;
+
+        const { w: vw, h: vh } = this.getVisibleSvgBounds();
+        const { xMin, xRange, yMin, yRange, funcs, specialPoints, isTrig } = this.config;
+
+        // cursorPt está no espaço "bruto" (pré-recorte), o mesmo de vb/vw/vh —
+        // é o que a conversão para coordenada matemática espera.
+        const mathX = xMin + (cursorPt.x / this.width) * xRange;
+        const mathY = yMin + ((this.height - cursorPt.y) / this.height) * yRange;
+
+        // Posição do cursor já no espaço final (o único em que o <svg>
+        // realmente desenha agora, com o viewBox fixo) — usada para tudo que
+        // é desenhado na tela (crosshair, ponto de encaixe).
+        const vb = this.getViewBox();
+        const cursorScreenX = ((cursorPt.x - vb[0]) / vb[2]) * this.width;
+        const cursorScreenY = ((cursorPt.y - vb[1]) / vb[3]) * this.height;
+
+        const visXSpan = (vw / this.width) * xRange;
+        const visYSpan = (vh / this.height) * yRange;
+        const decX = Math.min(6, Math.max(2, Math.ceil(-Math.log10(Math.max(visXSpan / 100, 1e-8)))));
+        const decY = Math.min(6, Math.max(2, Math.ceil(-Math.log10(Math.max(visYSpan / 100, 1e-8)))));
+
+        const mainRe = this.svg.querySelector('[data-graph-path-re="0"]');
+        const mainIm = this.svg.querySelector('[data-graph-path-im="0"]');
+        const isMainActive =
+          (mainRe && mainRe.getAttribute('data-active') !== 'false') ||
+          (mainIm && mainIm.getAttribute('data-active') !== 'false');
+
+        let snapped = null;
+        let targetSvgX = cursorScreenX;
+        let targetSvgY = cursorScreenY;
+        let fxVal = null;
+
+        if (isMainActive && funcs[0]) {
+          // sx/sy e o cursor agora estão ambos no espaço final: 18 já é um
+          // raio em pixels finais, constante, sem precisar de unitsPerPx.
+          const snapRadiusSvg = 18;
+          let bestDist = Infinity;
+
+          for (const sp of specialPoints) {
+            if (!this.isPointGroupActive(sp.kind)) continue;
+            const sx = this.toScreenX(sp.x);
+            const sy = this.toScreenY(sp.y);
+            const dist = Math.hypot(sx - cursorScreenX, sy - cursorScreenY);
+            if (dist < snapRadiusSvg && dist < bestDist) {
+              bestDist = dist;
+              snapped = sp;
+            }
+          }
+
+          if (snapped) {
+            fxVal = snapped.y;
+            targetSvgX = this.toScreenX(snapped.x);
+            targetSvgY = this.toScreenY(snapped.y);
+          } else {
+            try { fxVal = funcs[0].eval(mathX); } catch (e) {}
+          }
+        }
+
+        const cx = this.svg.querySelector('.crosshair-x');
+        const cy = this.svg.querySelector('.crosshair-y');
+        if (cx && cy) {
+          cx.setAttribute('y1', snapped ? targetSvgY : cursorScreenY);
+          cx.setAttribute('y2', snapped ? targetSvgY : cursorScreenY);
+          cy.setAttribute('x1', snapped ? targetSvgX : cursorScreenX);
+          cy.setAttribute('x2', snapped ? targetSvgX : cursorScreenX);
+          cx.style.opacity = snapped ? '0.9' : '0.65';
+          cy.style.opacity = snapped ? '0.9' : '0.65';
+        }
+
+        const snapGroup = this.svg.querySelector('.snap-indicator');
+        const snapDot = this.svg.querySelector('.snap-dot');
+        const snapHalo = this.svg.querySelector('.snap-halo');
+        if (snapGroup && snapDot && snapHalo) {
+          if (isMainActive && fxVal !== null && !isNaN(fxVal) && isFinite(fxVal)) {
+            const dotX = snapped ? targetSvgX : cursorScreenX;
+            const dotY = this.toScreenY(fxVal);
+            // A janela atual sempre ocupa exatamente 0..height no espaço
+            // final, então "meia janela acima / uma e meia abaixo" vira
+            // uma constante.
+            const inVerticalView = dotY >= -this.height * 0.5 && dotY <= this.height * 1.5;
+
+            if (inVerticalView) {
+              const colorMap = {
+                root: '#ef4444',
+                max: '#f59e0b',
+                min: '#ec4899',
+                inflection: '#06b6d4',
+                yint: '#10b981'
+              };
+              const fillColor = snapped ? (colorMap[snapped.kind] || '#10b981') : '#10b981';
+              snapDot.setAttribute('cx', dotX);
+              snapDot.setAttribute('cy', dotY);
+              snapDot.setAttribute('fill', fillColor);
+              snapDot.setAttribute('r', snapped ? 5.5 : 4);
+
+              snapHalo.setAttribute('cx', dotX);
+              snapHalo.setAttribute('cy', dotY);
+              snapHalo.setAttribute('fill', fillColor);
+              snapHalo.setAttribute('r', snapped ? 11 : 8);
+
+              snapGroup.style.opacity = '1';
+            } else {
+              snapGroup.style.opacity = '0';
+            }
           } else {
             snapGroup.style.opacity = '0';
           }
-        } else {
-          snapGroup.style.opacity = '0';
         }
-      }
 
-      const mouseSpan = tracker.querySelector('.coord-mouse');
-      const fxContainer = tracker.querySelector('.coord-fx-container');
-      const fxSpan = tracker.querySelector('.coord-fx');
-      const snapBadge = tracker.querySelector('.coord-snap-badge');
+        const mouseSpan = tracker.querySelector('.coord-mouse');
+        const fxContainer = tracker.querySelector('.coord-fx-container');
+        const fxSpan = tracker.querySelector('.coord-fx');
+        const snapBadge = tracker.querySelector('.coord-snap-badge');
 
-      const displayX = snapped ? snapped.x : mathX;
-      const xFmt = isTrig ? `${formatRadian(displayX)}` : displayX.toFixed(2);
+        const displayX = snapped ? snapped.x : mathX;
+        const displayY = snapped ? snapped.y : mathY;
+        const xFmt = isTrig ? `${formatRadian(displayX)}` : displayX.toFixed(decX);
 
-      if (mouseSpan) {
-        mouseSpan.textContent = `(${xFmt}, ${(snapped ? snapped.y : mathY).toFixed(2)})`;
-      }
-
-      if (fxContainer && fxSpan) {
-        if (isMainActive) {
-          fxContainer.style.display = 'block';
-          fxSpan.textContent = (fxVal !== null && !isNaN(fxVal) && isFinite(fxVal)) ? fxVal.toFixed(2) : '-';
-        } else {
-          fxContainer.style.display = 'none';
+        if (mouseSpan) {
+          mouseSpan.textContent = `(${xFmt}, ${displayY.toFixed(decY)})`;
         }
-      }
 
-      if (snapBadge) {
-        if (snapped) {
-          snapBadge.style.display = 'inline-block';
-          snapBadge.textContent = snapped.badge;
-        } else {
-          snapBadge.style.display = 'none';
+        if (fxContainer && fxSpan) {
+          if (isMainActive) {
+            fxContainer.style.display = 'block';
+            fxSpan.textContent = (fxVal !== null && !isNaN(fxVal) && isFinite(fxVal)) ? fxVal.toFixed(decY) : '-';
+          } else {
+            fxContainer.style.display = 'none';
+          }
         }
-      }
-    });
+
+        if (snapBadge) {
+          if (snapped) {
+            snapBadge.style.display = 'inline-block';
+            snapBadge.textContent = snapped.badge;
+          } else {
+            snapBadge.style.display = 'none';
+          }
+        }
+      });
+    }
   }
-}
-
-// Auto-hidratação quando novos gráficos são inseridos no DOM via innerHTML
-(function initMathGraphAutoMount() {
-  if (typeof window === 'undefined' || typeof MutationObserver === 'undefined') return;
-  if (window.__mathGraphObserverInit) return;
-  window.__mathGraphObserverInit = true;
-
-  const startObserver = () => {
-    MathGraph.mountAll(document);
-    if (!document.body) return;
-    const obs = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        for (const node of m.addedNodes) {
-          if (node.nodeType !== 1) continue;
-          if (node.classList?.contains('math-graph-root')) MathGraph.mount(node);
-          else if (node.classList?.contains('complex-plane-root')) MathGraph.mountComplex(node);
-          else if (node.querySelectorAll) MathGraph.mountAll(node);
-        }
-      }
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startObserver);
-  } else {
-    startObserver();
-  }
-})();
 
 // Exports globais limpos + compatibilidade com código legado
 window.MathGraph = MathGraph;
@@ -3191,7 +3410,6 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
 
   let calcYMin = p5;
   let calcYMax = p95;
-  if (calcYMax <= 1 && calcYMin > -5) calcYMin = -5;
   if (calcYMax - calcYMin < 0.5) {
     const centro = (calcYMax + calcYMin) / 2;
     calcYMax = centro + 1;
@@ -3316,7 +3534,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
       specialPoints.push({ x: r, y: 0, kind: 'root', badge: _t('chart_badge_root', 'Raiz') });
       const rootPrefix = _t('chart_tooltip_root_at', `Raiz em: ${axisVar} = ${toFractionText(r, isTrig)}`)
         .replace('{var}', axisVar).replace('{val}', toFractionText(r, isTrig));
-      pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer anim-draw" data-point-group="root" data-active="true" cx="${rx}" cy="${ry}" r="4.5" data-base-r="4.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" vector-effect="non-scaling-stroke"><title>${rootPrefix}\n\n${fraseBase}</title></circle>`;
+      pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer anim-draw" data-point-group="root" data-active="true" data-math-x="${r}" data-math-y="0" cx="${rx}" cy="${ry}" r="4.5" data-base-r="4.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" vector-effect="non-scaling-stroke"><title>${rootPrefix}\n\n${fraseBase}</title></circle>`;
     });
   }
 
@@ -3333,7 +3551,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
     const strokeColor = isMax ? '#78350f' : '#831843';
     specialPoints.push({ x: p.x, y: p.y, kind: p.kind, badge: labelKind });
     const tooltip = `${labelKind}\n(${axisVar} = ${toFractionText(p.x, isTrig)}, y = ${toFractionText(p.y)})`;
-    pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="${p.kind}" data-active="false" cx="${cx}" cy="${cy}" r="4.5" data-base-r="4.5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${tooltip}</title></circle>`;
+    pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="${p.kind}" data-active="false" data-math-x="${p.x}" data-math-y="${p.y}" cx="${cx}" cy="${cy}" r="4.5" data-base-r="4.5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${tooltip}</title></circle>`;
   });
 
   inflectionPoints.forEach(p => {
@@ -3342,7 +3560,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
     const labelKind = _t('chart_badge_inflection', 'Inflexão');
     specialPoints.push({ x: p.x, y: p.y, kind: 'inflection', badge: labelKind });
     const tooltip = `${labelKind}\n(${axisVar} = ${toFractionText(p.x, isTrig)}, y = ${toFractionText(p.y)})`;
-    pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="inflection" data-active="false" cx="${ix}" cy="${iy}" r="4" data-base-r="4" fill="#06b6d4" stroke="#164e63" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${tooltip}</title></circle>`;
+    pontosSvg += `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="inflection" data-active="false" data-math-x="${p.x}" data-math-y="${p.y}" cx="${ix}" cy="${iy}" r="4" data-base-r="4" fill="#06b6d4" stroke="#164e63" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${tooltip}</title></circle>`;
   });
 
   for (let k = 1; k < funcs.length; k++) {
@@ -3356,7 +3574,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
       const ry = toScreenY(0);
       const ptPrefix = _t('chart_tooltip_point_at', `Ponto em: ${axisVar} = ${toFractionText(r, isTrig)}`)
         .replace('{var}', axisVar).replace('{val}', toFractionText(r, isTrig));
-      pontosSvg += `<circle class="graph-root-point graph-root-${k} cursor-pointer" cx="${rx}" cy="${ry}" r="4" data-base-r="4" fill="${color}" stroke="${strokeColor}" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${ptPrefix}\n\n${fraseBase}</title></circle>`;
+      pontosSvg += `<circle class="graph-root-point graph-root-${k} cursor-pointer" data-math-x="${r}" data-math-y="0" cx="${rx}" cy="${ry}" r="4" data-base-r="4" fill="${color}" stroke="${strokeColor}" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${ptPrefix}\n\n${fraseBase}</title></circle>`;
     });
   }
 
@@ -3375,7 +3593,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
     if (sy >= -height * 10 && sy <= height * 11) {
       const yIntTitle = _t('chart_tooltip_y_intercept', 'Corte no Eixo Y');
       if (hasYInt) {
-        yInterceptSvg = `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="yint" data-active="false" cx="${sx}" cy="${sy}" r="4" data-base-r="4" fill="#10b981" stroke="#064e3b" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${yIntTitle}\n\n${axisVar} = 0\ny = ${toFractionText(yIntRe)}</title></circle>`;
+        yInterceptSvg = `<circle class="graph-root-point graph-root-0 cursor-pointer" data-point-group="yint" data-active="false" data-math-x="0" data-math-y="${yIntRe}" cx="${sx}" cy="${sy}" r="4" data-base-r="4" fill="#10b981" stroke="#064e3b" stroke-width="1.5" vector-effect="non-scaling-stroke" style="opacity: 0; pointer-events: none;"><title>${yIntTitle}\n\n${axisVar} = 0\ny = ${toFractionText(yIntRe)}</title></circle>`;
       }
     }
   }
@@ -3452,8 +3670,8 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
   return `
     <style>
       @keyframes drawGraphAnim {
-        from { clip-path: inset(0 100% 0 0); }
-        to { clip-path: inset(0 0 0 0); }
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
       .anim-draw { animation: drawGraphAnim 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
@@ -3548,7 +3766,12 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
 
 const gerarSvgGraficoPolinomio = (coeffs, roots = null, v = 'x', options = {}) => {
   const clean = limparCoeficientes(coeffs);
-  const f_eval = (x) => _evalPoly(clean, x);
+
+  // Calculado antes do eval principal para termos as raízes disponíveis:
+  // avaliar P(x) pela forma fatorada (raízes) evita o cancelamento catastrófico
+  // de avaliar pela forma expandida perto de uma raiz (ver _evalPolyPorRaizes).
+  const analise = analisarPolinomio(clean, v);
+  const f_eval = (x) => _evalPolyPorRaizes(clean[0], analise.allRoots, x);
 
   const diffCoeffs = derivarPolinomio(clean);
   const df_eval = (x) => _evalPoly(diffCoeffs, x);
@@ -3561,8 +3784,6 @@ const gerarSvgGraficoPolinomio = (coeffs, roots = null, v = 'x', options = {}) =
   }
   intCoeffs.push(0);
   const int_eval = (x) => _evalPoly(intCoeffs, x);
-
-  const analise = analisarPolinomio(clean, v);
   const realRootsToPlot = (Array.isArray(roots) && roots.length > 0)
     ? roots
     : analise.realRoots;
