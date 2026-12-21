@@ -738,7 +738,7 @@ function resolverFatorLivreDeQuadrados(rawCoeffs, mult, v, steps) {
   const raizes = [];
   const deg = coeffs.length - 1;
   const polyStr = formatPolynomial(coeffs, v);
-  const multLabel = mult > 1 ? ` (multiplicidade ${mult})` : '';
+  const multLabel = mult > 1 ? t('solver_mult_parenthetical', { mult }) : '';
 
   if (deg === 1) {
     const a = coeffs[0], b = coeffs[1];
@@ -852,7 +852,7 @@ function resolverFatorLivreDeQuadrados(rawCoeffs, mult, v, steps) {
     const delta = B * B - 4 * A * C;
     const sqrtDelta = Math.round(Math.sqrt(delta));
 
-    steps.push(`O fator reduzido é uma equação biquadrada${multLabel}: \\(${polyStr} = 0\\).<br>Substituindo \\(y = ${v}^2\\), obtemos raízes racionais em \\(y\\) e extraímos \\(${v} = \\pm\\sqrt{y}\\).`);
+    steps.push(`${t('solver_biquadratic_step', { multLabel })} \\(${polyStr} = 0\\).<br>${t('solver_biquadratic_substitution', { v })}`);
 
     const processY = (num, den) => {
       const g = gcdInt(num, den);
@@ -912,7 +912,7 @@ function resolverFatorLivreDeQuadrados(rawCoeffs, mult, v, steps) {
     const valK = -C / A;
     const absK = Math.abs(valK);
 
-    steps.push(`O fator reduzido é um binômio puro${multLabel}: \\(${polyStr} = 0\\). Extraindo raízes algébricas exatas via Radiciação e Fórmula de Euler.`);
+    steps.push(`${t('solver_binomial_step', { multLabel })} \\(${polyStr} = 0\\). ${t('solver_binomial_method')}`);
 
     const rDec = Math.pow(absK, 1 / deg);
     const isNegative = valK < 0;
@@ -961,7 +961,7 @@ function resolverFatorLivreDeQuadrados(rawCoeffs, mult, v, steps) {
   }
 
   // Fallback numérico de alta precisão: Aberth-Ehrlich + verificação de racionalidade
-  steps.push(`O fator reduzido \\(${polyStr} = 0\\) tem grau ${deg}${multLabel}. Extraindo raízes restantes via método numérico de Aberth-Ehrlich (convergência cúbica).`);
+  steps.push(t('solver_aberth_step', { poly: `\\(${polyStr}\\)`, degree: deg, multLabel }));
 
   const numRoots = aberthEhrlich(coeffs);
   numRoots.forEach(z => {
@@ -1196,7 +1196,7 @@ function analisarPontosNotaveis(coeffs) {
   const xCriticos = encontrarRaizesReaisExatas(derivs[1]);
   for (const xRoot of xCriticos) {
     const pt = avaliarPontoExato(coeffs, fracCoeffs, xRoot);
-    let tipo = 'Ponto de sela (inflexão horizontal)';
+    let tipo = t('solver_saddle');
     let key = 'saddle';
 
     for (let k = 2; k <= degree; k++) {
@@ -1204,8 +1204,8 @@ function analisarPontosNotaveis(coeffs) {
       if (Math.abs(dkVal) > 1e-6) {
         if (k % 2 === 0) {
           tipo = dkVal > 0
-            ? (degree === 2 ? 'Mínimo global' : 'Mínimo local')
-            : (degree === 2 ? 'Máximo global' : 'Máximo local');
+            ? (degree === 2 ? t('solver_global_min') : t('solver_local_min'))
+            : (degree === 2 ? t('solver_global_max') : t('solver_local_max'));
           key = dkVal > 0 ? 'min' : 'max';
         }
         break;
@@ -1251,20 +1251,20 @@ function construirGirardHtml(originalCoeffs, degree) {
     let lhsTeX = '';
 
     if (degree === 1) {
-      label = 'Raiz única';
+      label = t('solver_single_root');
       lhsTeX = 'r_1';
     } else if (k === 1) {
-      label = 'Soma das raízes';
+      label = t('solver_sum_roots');
       if (degree === 2) lhsTeX = 'r_1 + r_2';
       else if (degree === 3) lhsTeX = 'r_1 + r_2 + r_3';
       else lhsTeX = `\\sum_{i=1}^{${degree}} r_i`;
     } else if (k === degree) {
-      label = 'Produto das raízes';
+      label = t('solver_product_roots');
       if (degree === 2) lhsTeX = 'r_1 r_2';
       else if (degree === 3) lhsTeX = 'r_1 r_2 r_3';
       else lhsTeX = `\\prod_{i=1}^{${degree}} r_i`;
     } else {
-      label = `Soma dos produtos ${k} a ${k}`;
+      label = t('solver_sum_products', { k });
       if (degree === 3 && k === 2) {
         lhsTeX = 'r_1 r_2 + r_1 r_3 + r_2 r_3';
       } else if (k === 2) {
@@ -1300,7 +1300,7 @@ function construirGirardHtml(originalCoeffs, degree) {
 
   return `
     <div class="mt-4 p-4 bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 rounded">
-      <h4 class="font-bold text-indigo-900 dark:text-indigo-300 mb-2" data-i18n="solver_girard_title">${t('solver_girard_title') || 'Relações de Girard (Viète)'}</h4>
+      <h4 class="font-bold text-indigo-900 dark:text-indigo-300 mb-2" data-i18n="solver_girard_title">${t('solver_girard_title')}</h4>
       <ul class="list-disc list-inside text-indigo-800 dark:text-indigo-300 text-sm space-y-2">
         ${linhas.join('')}
       </ul>
@@ -1417,7 +1417,7 @@ function gerarEEnviarPolinomio() {
   const stepsDiv = document.getElementById('gen-steps');
 
   if (isNaN(K) || K < 0 || isNaN(C) || C === 0) {
-    stepsDiv.innerHTML = `<span class="text-red-600 dark:text-red-400 font-medium">${t('gen_error') || 'Erro: K deve ser ≥ 0 e C não pode ser 0.'}</span>`;
+    stepsDiv.innerHTML = `<span class="text-red-600 dark:text-red-400 font-medium">${t('gen_error')}</span>`;
     stepsDiv.classList.remove('hidden');
     return;
   }
@@ -1429,7 +1429,7 @@ function gerarEEnviarPolinomio() {
   try {
     polyStr = nerdamer(exprStr).text();
   } catch (e) {
-    stepsDiv.innerHTML = `<span class="text-red-600 dark:text-red-400 font-medium">Erro ao expandir polinômio. Verifique os valores inseridos.</span>`;
+    stepsDiv.innerHTML = `<span class="text-red-600 dark:text-red-400 font-medium">${t('gen_expand_error')}</span>`;
     stepsDiv.classList.remove('hidden');
     return;
   }
@@ -1448,7 +1448,7 @@ function gerarEEnviarPolinomio() {
 
   stepsDiv.innerHTML = `
     <div class="p-3 bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-600 rounded mt-2">
-      <p class="font-semibold text-blue-800 dark:text-blue-300 mb-1" data-i18n="gen_deduction">${t('gen_deduction') || 'Dedução Algébrica (Isolamento):'}</p>
+      <p class="font-semibold text-blue-800 dark:text-blue-300 mb-1" data-i18n="gen_deduction">${t('gen_deduction')}</p>
       <div class="math-step notranslate overflow-x-auto pb-2 text-sm whitespace-nowrap">
         \\( ${step1} \\implies ${step2} \\implies ${step3} \\implies \\) <strong>\\( ${cleanPolyForTex} = 0 \\)</strong>
       </div>
@@ -1488,7 +1488,7 @@ function resolverPolinomio() {
 
   const mudouEscala = norm.isExact && currentCoeffs.some((c, idx) => Math.abs(c - originalCoeffs[idx]) > 1e-8);
   if (mudouEscala) {
-    steps.push(`Normalizando os coeficientes para forma inteira primitiva (preservando as mesmas raízes): <div class="math-step notranslate">\\(\\tilde{P}(${v}) = ${formatPolynomial(currentCoeffs, v)} = 0\\)</div>`);
+    steps.push(`${t('solver_normalize_step')} <div class="math-step notranslate">\\(\\tilde{P}(${v}) = ${formatPolynomial(currentCoeffs, v)} = 0\\)</div>`);
   }
 
   const raizesRacionaisRaw = [];
@@ -1502,10 +1502,10 @@ function resolverPolinomio() {
   if (multiplicidadeZero > 0) {
     raizesRacionaisRaw.push({ val: 0, reNum: 0, imNum: 0, tex: '0', isComplex: false, mult: multiplicidadeZero });
     if (currentCoeffs.length === 1) {
-      steps.push(`O polinômio é um monômio. Logo, a única raiz é \\(${v} = 0\\) (com multiplicidade ${multiplicidadeZero}).`);
+      steps.push(t('solver_monomial_step', { v, mult: multiplicidadeZero }));
     } else {
-      steps.push(`O termo independente é 0. Logo, \\(${v} = 0\\) é raiz racional evidente (multiplicidade ${multiplicidadeZero}).`);
-      steps.push(`Polinômio reduzido para análise do TRR: <div class="math-step notranslate">\\(Q(${v}) = ${formatPolynomial(currentCoeffs, v)} = 0\\)</div>`);
+      steps.push(t('solver_zero_step', { v, mult: multiplicidadeZero }));
+      steps.push(`${t('solver_reduced_step')} <div class="math-step notranslate">\\(Q(${v}) = ${formatPolynomial(currentCoeffs, v)} = 0\\)</div>`);
     }
   }
 
@@ -1572,7 +1572,7 @@ function resolverPolinomio() {
       const decompTeX = fatoresSqFree
         .map(f => `\\left(${formatPolynomial(f.coeffs, v)}\\right)${f.mult > 1 ? `^{${f.mult}}` : ''}`)
         .join(' \\cdot ');
-      steps.push(`Decomposição livre de quadrados via \\(\\gcd(Q, Q')\\) detectou fatores repetidos:<div class="math-step notranslate">\\(Q(${v}) \\propto ${decompTeX}\\)</div>`);
+      steps.push(`${t('solver_squarefree_step')}<div class="math-step notranslate">\\(Q(${v}) \\propto ${decompTeX}\\)</div>`);
     }
 
     for (const fac of fatoresSqFree) {
@@ -1607,13 +1607,13 @@ function resolverPolinomio() {
 
   let badgeHtml = `<span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold px-3 py-1 rounded text-xs">${t('solver_badge_only_rat')}</span>`;
   if (hasComplex) {
-    badgeHtml = `<span class="bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 font-semibold px-3 py-1 rounded text-xs">Contém Raízes Complexas</span>`;
+    badgeHtml = `<span class="bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 font-semibold px-3 py-1 rounded text-xs">${t('solver_badge_complex')}</span>`;
   } else if (hasIrrat) {
     badgeHtml = `<span class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-semibold px-3 py-1 rounded text-xs">${t('solver_badge_has_irrat')}</span>`;
   }
 
   const formatMultBadge = (m) => m > 1
-    ? ` <span class="text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 ml-1">mult. ${m}</span>`
+    ? ` <span class="text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 ml-1">${t('solver_multiplicity', { mult: m })}</span>`
     : '';
 
   let resumoRaizes = '';
@@ -1648,7 +1648,7 @@ function resolverPolinomio() {
   const fatoradaTeX = construirFormaFatoradaTeX(originalCoeffs, todasAgrupadas, v);
   const fatoradaHtml = `
     <div class="mt-4 p-4 bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 rounded">
-      <h4 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">Forma Fatorada sobre \\(\\mathbb{R}\\)</h4>
+      <h4 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">${t('solver_factorized_title')}</h4>
       <div class="math-step notranslate overflow-x-auto pb-1 text-sm text-emerald-900 dark:text-emerald-200">
         \\(P(${v}) = ${fatoradaTeX}\\)
       </div>
@@ -1671,7 +1671,7 @@ function resolverPolinomio() {
     } else {
       yIntTeX = `(0,\\; ${formatarNumeroLimpo(a0Val, 4)})`;
     }
-    itensGeom.push(`<li><strong>Intercepto em \\(y\\) (corte no eixo \\(y\\)):</strong> \\(${yIntTeX}\\)</li>`);
+    itensGeom.push(`<li><strong>${t('solver_y_intercept')}</strong> \\(${yIntTeX}\\)</li>`);
 
     if (degree === 2) {
       const a = originalCoeffs[0];
@@ -1683,27 +1683,27 @@ function resolverPolinomio() {
     if (criticos.length > 0) {
       criticos.forEach((pt, idx) => {
         const rotulo = degree === 2
-          ? `Vértice (${pt.tipo})`
+          ? `${t('solver_vertex')} (${pt.tipo})`
           : `${pt.tipo}${criticos.length > 1 ? ` #${idx + 1}` : ''}`;
         itensGeom.push(`<li class="overflow-x-auto"><strong>${rotulo}:</strong> \\(${pt.coordTeX}\\)</li>`);
       });
     } else {
-      itensGeom.push(`<li><strong>Pontos Críticos (\\(P'(${v}) = 0\\)):</strong> Nenhum ponto crítico real (função estritamente monótona).</li>`);
+      itensGeom.push(`<li><strong>${t('solver_critical_points', { v })}</strong> ${t('solver_no_critical')}</li>`);
     }
 
     if (degree >= 3) {
       if (inflexoes.length > 0) {
         inflexoes.forEach((pt, idx) => {
-          itensGeom.push(`<li class="overflow-x-auto"><strong>Ponto de Inflexão${inflexoes.length > 1 ? ` #${idx + 1}` : ''} (mudança de concavidade):</strong> \\(${pt.coordTeX}\\)</li>`);
+          itensGeom.push(`<li class="overflow-x-auto"><strong>${t('solver_inflection_point')}${inflexoes.length > 1 ? ` #${idx + 1}` : ''} ${t('solver_inflection_change')}:</strong> \\(${pt.coordTeX}\\)</li>`);
         });
       } else {
-        itensGeom.push(`<li><strong>Pontos de Inflexão (\\(P''(${v}) = 0\\)):</strong> Nenhum ponto de inflexão real.</li>`);
+        itensGeom.push(`<li><strong>${t('solver_inflection_points', { v })}</strong> ${t('solver_no_inflection')}</li>`);
       }
     }
 
     const geomTitleHtml = degree === 2
-      ? `<h4 class="font-bold text-amber-900 dark:text-amber-300 mb-1" data-i18n="solver_geom_title">${t('solver_geom_title') || 'Geometria da Parábola (Grau 2)'}</h4>`
-      : `<h4 class="font-bold text-amber-900 dark:text-amber-300 mb-1">Análise Geométrica (Grau ${degree})</h4>`;
+      ? `<h4 class="font-bold text-amber-900 dark:text-amber-300 mb-1" data-i18n="solver_geom_title">${t('solver_geom_title')}</h4>`
+      : `<h4 class="font-bold text-amber-900 dark:text-amber-300 mb-1">${t('solver_geom_analysis_title', { degree })}</h4>`;
 
     geomHtml = `
       <div class="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 rounded">
@@ -1743,7 +1743,7 @@ function resolverPolinomio() {
       </div>
     `;
   } catch (e) {
-    console.error('Erro ao gerar cálculo diferencial e integral.', e);
+    console.error(t('solver_calc_error'), e);
   }
 
   const html = `
