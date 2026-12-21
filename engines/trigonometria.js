@@ -114,9 +114,9 @@
       `.replace('%s', func)).join('');
 
       return `
-        <div class="mt-6 bg-slate-50 dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-sm">
-          <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-            <span class="text-sm font-medium text-slate-700 dark:text-cyan-400">Representações Alternativas:</span>
+        <div class="mt-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${t('trig_alt_title')}</span>
           </div>
           <div class="px-4">
             ${listHtml}
@@ -170,6 +170,8 @@
       const isCosSecTriplo = (func === 'cos' || func === 'sec') && (refQ1 === 20 || refQ1 === 40 || refQ1 === 80);
       const isSinCscTriplo = (func === 'sin' || func === 'csc') && (refQ1 === 10 || refQ1 === 50 || refQ1 === 70);
 
+      const formatDecimal = (value, digits = 8) => new Intl.NumberFormat(idiomaAtual, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+
       let html = '';
 
       if (isCosSecTriplo || isSinCscTriplo) {
@@ -195,11 +197,11 @@
             <!-- CAIXAS DE VALORES (Agora aparecem junto com a demonstração) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Valor Decimal:</span>
-                <div class="math-step notranslate mt-2 text-lg">\\(${funcName}(${angle}^\\circ) \\approx ${valCalc.toFixed(8)}\\)</div>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_dec_val')}</span>
+                <div class="math-step notranslate mt-2 text-lg">\\(${funcName}(${angle}^\\circ) \\approx ${formatDecimal(valCalc, 8)}\\)</div>
               </div>
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Ângulo em Radianos:</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_rad_val')}</span>
                 <div class="math-step notranslate mt-2 text-lg">\\(${radTex} \\text{ rad}\\)</div>
               </div>
             </div>
@@ -224,12 +226,12 @@
       } else if (exactData.isUndefined) {
         html = `
           <div class="border-b border-slate-200 dark:border-slate-700 pb-3 mb-4 flex items-center justify-between">
-            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">Valor Indefinido</h3>
-            <span class="bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300 font-semibold px-3 py-1 rounded text-xs">Assíntota Vertical</span>
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">${t('trig_undef_title')}</h3>
+            <span class="bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300 font-semibold px-3 py-1 rounded text-xs">${t('trig_undef_badge')}</span>
           </div>
           <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
             <div class="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm space-y-3">
-              <p>A função não está definida para o ângulo de ${angle}°.</p>
+              <p>${t('trig_undef_desc', { funcName, angle })}</p>
               <div class="math-step notranslate">\\( \\theta = ${angle}^\\circ = ${radTex} \\text{ rad} \\)</div>
               <div class="math-step notranslate">\\( \\lim_{\\theta \\to ${angle}^\\circ} ${funcName}(\\theta) = \\pm \\infty \\)</div>
             </div>
@@ -244,24 +246,24 @@
 
         html = `
           <div class="border-b border-slate-200 dark:border-slate-700 pb-3 mb-4 flex items-center justify-between">
-            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">Valor Algébrico Exato</h3>
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">${t('trig_exact_title')}</h3>
             <span class="${badgeClass} font-semibold px-3 py-1 rounded text-xs">${badgeText}</span>
           </div>
           <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Valor Decimal:</span>
-                <div class="math-step notranslate mt-2 text-lg">\\(\\approx ${valCalc.toFixed(8)}\\)</div>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_dec_val')}</span>
+                <div class="math-step notranslate mt-2 text-lg">\\(\\approx ${formatDecimal(valCalc, 8)}\\)</div>
               </div>
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Ângulo em Radianos:</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_rad_val')}</span>
                 <div class="math-step notranslate mt-2 text-lg">\\(${radTex} \\text{ rad}\\)</div>
               </div>
             </div>
             
             <div class="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm flex flex-col items-center justify-center min-h-[100px]">
-              <span class="font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide text-[10px]">Forma Algébrica</span>
+              <span class="font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide text-[10px]">${t('trig_exact_form')}</span>
               <div class="math-step notranslate text-2xl">\\(${funcName}(${angle}^\\circ) = ${exactData.tex}\\)</div>
             </div>
             
@@ -270,17 +272,17 @@
       } else {
         html = `
           <div class="border-b border-slate-200 dark:border-slate-700 pb-3 mb-4 flex items-center justify-between">
-            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">Valor Numérico</h3>
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-lg">${t('trig_num_title')}</h3>
             <span class="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-semibold px-3 py-1 rounded text-xs">\\(${funcName}(${angle}^\\circ) \\notin \\mathbb{Q}\\)</span>
           </div>
           <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Valor Decimal:</span>
-                <div class="math-step notranslate mt-2 text-lg">\\(${funcName}(${angle}^\\circ) \\approx ${valCalc.toFixed(8)}\\)</div>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_dec_val')}</span>
+                <div class="math-step notranslate mt-2 text-lg">\\(${funcName}(${angle}^\\circ) \\approx ${formatDecimal(valCalc, 8)}\\)</div>
               </div>
               <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded shadow-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">Ângulo em Radianos:</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300">${t('trig_rad_val')}</span>
                 <div class="math-step notranslate mt-2 text-lg">\\(${radTex} \\text{ rad}\\)</div>
               </div>
             </div>
@@ -300,9 +302,9 @@
       if (!exactData.hasExact && !exactData.isUndefined && !isCosSecTriplo && !isSinCscTriplo) {
         html += `
           <div class="mt-4 p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm space-y-2">
-            <h4 class="font-bold text-slate-800 dark:text-slate-200 mb-1">Teorema de Niven</h4>
+            <h4 class="font-bold text-slate-800 dark:text-slate-200 mb-1">${t('trig_niven_title')}</h4>
             <p class="text-sm text-slate-600 dark:text-slate-400">
-              Como o ângulo <strong>${angle}°</strong> é racional em graus, mas o resultado <strong>${valCalc.toFixed(4)}</strong> não pertence ao conjunto \\(\\{0, \\pm 1/2, \\pm 1\\}\\), o Teorema de Niven garante que o valor dessa função trigonométrica é estritamente irracional.
+              ${t('trig_niven_concl', { angle, val: formatDecimal(valCalc, 4) })}
             </p>
           </div>
         `;
@@ -328,7 +330,7 @@
         <!-- Eixos Cartesianos e Círculo -->
         <line x1="0" y1="${cy}" x2="${width}" y2="${cy}" stroke="#64748b" stroke-width="1.5" />
         <line x1="${cx}" y1="0" x2="${cx}" y2="${height}" stroke="#64748b" stroke-width="1.5" />
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4" />
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5" opacity="0.9" />
         <text x="${width - 15}" y="${cy - 10}" fill="#94a3b8" font-size="12" font-style="italic">x</text>
         <text x="${cx + 10}" y="15" fill="#94a3b8" font-size="12" font-style="italic">y</text>
       `;
@@ -349,7 +351,7 @@
       }
 
       // Raiop rincipal
-      svgContent += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#94a3b8" stroke-width="2" />`;
+      svgContent += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#22c55e" stroke-width="2.5" />`;
 
       // Geometria das funções
       if (func === 'sin') {
@@ -385,18 +387,18 @@
       }
 
       // Ponto da extremidade do raio no círculo unitário 
-      svgContent += `<circle cx="${px}" cy="${py}" r="4" fill="#10b981" />`;
+      svgContent += `<circle cx="${px}" cy="${py}" r="4" fill="#22c55e" stroke="#052e16" stroke-width="1.5" />`;
 
       return `
         <div class="mt-6">
-          <div class="my-4 p-4 bg-slate-900 rounded-xl border border-slate-700 shadow-inner overflow-hidden text-center w-full mx-auto relative group">
-            <div class="flex items-center justify-between mb-2">
-              <p class="text-xs text-slate-400 font-medium">Visualização Geométrica: ${func}(${angleDeg}°)</p>
-              <button onclick="downloadGraph(this)" data-filename="circulo_trigonometrico.png" class="flex items-center gap-1.5 hover:bg-slate-800 p-1.5 rounded transition-all text-slate-500 hover:text-white border border-transparent hover:border-slate-700" title="Baixar Imagem (PNG)">
+          <div class="my-4 p-4 bg-slate-900 rounded-xl border border-slate-700 shadow-inner overflow-hidden w-full mx-auto relative group">
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-sm font-semibold text-slate-100">${t('trig_geom_title')}: <span class="text-cyan-400 font-mono">${func}(${angleDeg}°)</span></p>
+              <button onclick="downloadGraph(this)" data-filename="circulo_trigonometrico.png" class="flex items-center gap-1.5 hover:bg-slate-800 p-1.5 rounded transition-all text-slate-400 hover:text-white border border-transparent hover:border-slate-700" title="${t('chart_btn_download')}" aria-label="${t('chart_btn_download')}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
               </button>
             </div>
-            <svg viewBox="0 0 ${width} ${height}" class="math-graph-svg w-full h-auto max-h-64 mx-auto bg-slate-950 rounded border border-slate-800">
+            <svg viewBox="0 0 ${width} ${height}" class="math-graph-svg w-full h-auto max-h-72 mx-auto bg-[#020617] rounded-lg border border-slate-800 shadow-sm">
               ${svgContent}
             </svg>
           </div>
