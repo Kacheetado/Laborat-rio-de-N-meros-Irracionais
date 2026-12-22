@@ -735,6 +735,18 @@
         }
       };
 
+      // Abre automaticamente o módulo solicitado pela URL
+      const params = new URLSearchParams(window.location.search);
+      const requestedTab = params.get('tab');
+
+      const validTabs = ['tfa', 'solver', 'trig', 'log'];
+
+      if (validTabs.includes(requestedTab)) {
+          window.switchTab(requestedTab);
+      } else {
+          window.switchTab('tfa'); // Padrão para TFA
+      }
+
       // Suporte à tecla Enter nos campos principais
       const bindEnter = (ids, fnName) => {
         ids.forEach(id => {
@@ -775,7 +787,7 @@
   <script src="./engines/app.js" defer></script>
   <script src="./engines/tfa.js" defer></script>
   <script src="./engines/polinomio.js" defer></script>
-  <script src="./engines/grafico.js" defer></script>
+  <script src="./engines/grafico (1).js" defer></script>
   <script src="./engines/trigonometria.js" defer></script>
   <script src="./engines/logaritmo.js" defer></script>
 
