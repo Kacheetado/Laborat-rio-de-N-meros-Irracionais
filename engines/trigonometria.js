@@ -294,9 +294,7 @@
         html += getAlternativasHTML(func, angle);
       }
 
-      if (!exactData.isUndefined || (func !== 'tan' && func !== 'cot' && func !== 'sec' && func !== 'csc')) {
-        html += gerarSvgCirculoTrigonometrico(func, angle);
-      }
+      html += gerarSvgCirculoTrigonometrico(func, angle);
 
       // NOVO CARD DO TEOREMA DE NIVEN COM DESIGN UNIFICADO
       if (!exactData.hasExact && !exactData.isUndefined && !isCosSecTriplo && !isSinCscTriplo) {
@@ -311,97 +309,192 @@
       }
 
       outDiv.innerHTML = html;
+      montarCirculoTrig(outDiv);
       if (window.renderMathInElement) renderMathInElement(outDiv);
     }
 
-    //circulo trigonométrico
+    //circulo trigonométrico (interativo)
+    const TRIG_CORES = { sin: '#ef4444', cos: '#3b82f6', tan: '#8b5cf6', cot: '#f97316', sec: '#ec4899', csc: '#14b8a6' };
+
+    function trigTxt(chave, padrao) {
+      const v = typeof t === 'function' ? t(chave) : chave;
+      return v && v !== chave ? v : padrao;
+    }
+    function trigNome(f) { return f === 'sin' ? trigTxt('math_sin', 'sen') : f; }
+    function trigValor(f, graus) {
+      const r = graus * Math.PI / 180, s = Math.sin(r), c = Math.cos(r);
+      const [n, d] = { sin: [s, 1], cos: [c, 1], tan: [s, c], cot: [c, s], sec: [1, c], csc: [1, s] }[f];
+      return Math.abs(d) < 1e-10 ? null : n / d;
+    }
+
     function gerarSvgCirculoTrigonometrico(func, angleDeg) {
-      const width = 700, height = 300;
-      const cx = width / 2, cy = height / 2;
-      const R = 100;
-      
-      const normAngle = ((angleDeg % 360) + 360) % 360;
-      const rad = (normAngle * Math.PI) / 180;
-      
-      const px = cx + R * Math.cos(rad);
-      const py = cy - R * Math.sin(rad);
-
-      let svgContent = `
-        <!-- Eixos Cartesianos e Círculo -->
-        <line x1="0" y1="${cy}" x2="${width}" y2="${cy}" stroke="#64748b" stroke-width="1.5" />
-        <line x1="${cx}" y1="0" x2="${cx}" y2="${height}" stroke="#64748b" stroke-width="1.5" />
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5" opacity="0.9" />
-        <text x="${width - 15}" y="${cy - 10}" fill="#94a3b8" font-size="12" font-style="italic">x</text>
-        <text x="${cx + 10}" y="15" fill="#94a3b8" font-size="12" font-style="italic">y</text>
-      `;
-
-      // Arco indicador de ângulo
-      if (angleDeg % 360 !== 0) {
-        const drawAngle = angleDeg % 360; 
-        const radDraw = (drawAngle * Math.PI) / 180;
-        const arcPx = cx + 25 * Math.cos(radDraw);
-        const arcPy = cy - 25 * Math.sin(radDraw);
-        const arcLarge = Math.abs(drawAngle) > 180 ? 1 : 0;
-        const sweepFlag = drawAngle < 0 ? 1 : 0; 
-        
-        svgContent += `
-          <path d="M ${cx + 25} ${cy} A 25 25 0 ${arcLarge} ${sweepFlag} ${arcPx} ${arcPy}" fill="none" stroke="#f59e0b" stroke-width="2" />
-          <text x="${cx + 38 * Math.cos(radDraw/2)}" y="${cy - 38 * Math.sin(radDraw/2) + 4}" fill="#f59e0b" font-size="10" text-anchor="middle">${angleDeg}°</text>
-        `;
-      }
-
-      // Raiop rincipal
-      svgContent += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#22c55e" stroke-width="2.5" />`;
-
-      // Geometria das funções
-      if (func === 'sin') {
-        svgContent += `<line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ef4444" stroke-width="3" />`; 
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#3b82f6" stroke-width="1" stroke-dasharray="2,2" />`; 
-      } else if (func === 'cos') {
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#3b82f6" stroke-width="3" />`; 
-        svgContent += `<line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ef4444" stroke-width="1" stroke-dasharray="2,2" />`; 
-      } else if (func === 'tan' && normAngle !== 90 && normAngle !== 270) {
-        const tanY = cy - R * Math.tan(rad);
-        svgContent += `<line x1="${cx + R}" y1="0" x2="${cx + R}" y2="${height}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4" />`; 
-        // Projeção tracejada conectando a origem à reta tangente exterior
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${tanY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />`; 
-        svgContent += `<line x1="${cx + R}" y1="${cy}" x2="${cx + R}" y2="${tanY}" stroke="#8b5cf6" stroke-width="3" />`; 
-        svgContent += `<circle cx="${cx + R}" cy="${tanY}" r="4" fill="#8b5cf6" />`;
-      } else if (func === 'cot' && normAngle !== 0 && normAngle !== 180) {
-        const cotX = cx + R / Math.tan(rad);
-        svgContent += `<line x1="0" y1="${cy - R}" x2="${width}" y2="${cy - R}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4" />`; 
-        // Projeção tracejada conectando a origem à reta cotangente exterior
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${cotX}" y2="${cy - R}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />`; 
-        svgContent += `<line x1="${cx}" y1="${cy - R}" x2="${cotX}" y2="${cy - R}" stroke="#f97316" stroke-width="3" />`; 
-        svgContent += `<circle cx="${cotX}" cy="${cy - R}" r="4" fill="#f97316" />`;
-      } else if (func === 'sec' && normAngle !== 90 && normAngle !== 270) {
-        const secX = cx + R / Math.cos(rad);
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${secX}" y2="${cy}" stroke="#ec4899" stroke-width="3" />`; 
-        svgContent += `<line x1="${px}" y1="${py}" x2="${secX}" y2="${cy}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />`;
-        svgContent += `<circle cx="${secX}" cy="${cy}" r="4" fill="#ec4899" />`;
-      } else if (func === 'csc' && normAngle !== 0 && normAngle !== 180) {
-        const cscY = cy - R / Math.sin(rad);
-        svgContent += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cscY}" stroke="#14b8a6" stroke-width="3" />`;
-        svgContent += `<line x1="${px}" y1="${py}" x2="${cx}" y2="${cscY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />`;
-        svgContent += `<circle cx="${cx}" cy="${cscY}" r="4" fill="#14b8a6" />`;
-      }
-
-      // Ponto da extremidade do raio no círculo unitário 
-      svgContent += `<circle cx="${px}" cy="${py}" r="4" fill="#22c55e" stroke="#052e16" stroke-width="1.5" />`;
-
+      const botao = (classe, titulo, d) => `<button type="button" class="${classe}" title="${titulo}" aria-label="${titulo}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"></path></svg></button>`;
       return `
-        <div class="mt-6">
-          <div class="my-4 p-4 bg-slate-900 rounded-xl border border-slate-700 shadow-inner overflow-hidden w-full mx-auto relative group">
-            <div class="flex items-center justify-between mb-3">
-              <p class="text-sm font-semibold text-slate-100">${t('trig_geom_title')}: <span class="text-cyan-400 font-mono">${func}(${angleDeg}°)</span></p>
-              <button onclick="downloadGraph(this)" data-filename="circulo_trigonometrico.png" class="flex items-center gap-1.5 hover:bg-slate-800 p-1.5 rounded transition-all text-slate-400 hover:text-white border border-transparent hover:border-slate-700" title="${t('chart_btn_download')}" aria-label="${t('chart_btn_download')}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-              </button>
+        <div class="trig-circle mt-6" data-func="${func}" data-angle="${angleDeg}">
+          <div class="tc-head">
+            <p>${t('trig_geom_title')}: <b class="tc-titulo"></b></p>
+            <div class="tc-acoes">
+              ${botao('tc-baixar', t('chart_btn_download'), 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4')}
+              ${botao('tc-ampliar', trigTxt('chart_btn_expand', 'Ampliar gráfico'), 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5')}
             </div>
-            <svg viewBox="0 0 ${width} ${height}" class="math-graph-svg w-full h-auto max-h-72 mx-auto bg-[#020617] rounded-lg border border-slate-800 shadow-sm">
-              ${svgContent}
-            </svg>
           </div>
-        </div>
+          <svg class="tc-svg" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360"></svg>
+          <div class="tc-valores">${Object.keys(TRIG_CORES).map(f =>
+            `<button type="button" data-f="${f}" style="--c:${TRIG_CORES[f]}"><span>${trigNome(f)}</span><b></b></button>`).join('')}</div>
+          <p class="tc-dica">${trigTxt('trig_drag_hint', 'Arraste o ponto para girar o ângulo e toque em uma função para vê-la no círculo')}</p>
+          <button type="button" class="tc-usar" hidden></button>
+        </div>`;
+    }
+
+    function desenharCirculoTrig(el) {
+      const func = el.dataset.func, ang = parseFloat(el.dataset.angle);
+      const svg = el.querySelector('.tc-svg');
+      // viewBox igual ao tamanho na tela: o formato acompanha o espaço disponível
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (W < 50 || H < 50) return;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.32, r = ang * Math.PI / 180;
+      const px = cx + R * Math.cos(r), py = cy - R * Math.sin(r);
+      const cor = TRIG_CORES[func], v = trigValor(func, ang);
+      const linha = (x1, y1, x2, y2, s, w = 1.5, dash = '') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+      const texto = (x, y, s, fill = '#94a3b8', size = 12) =>
+        `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-family="monospace" text-anchor="middle">${s}</text>`;
+
+      let h = `<rect width="${W}" height="${H}" fill="#020617"/>`;
+      const passo = R / 2;
+      for (let x = cx % passo; x < W; x += passo) h += linha(x, 0, x, H, '#1e293b', 1);
+      for (let y = cy % passo; y < H; y += passo) h += linha(0, y, W, y, '#1e293b', 1);
+      h += linha(0, cy, W, cy, '#64748b') + linha(cx, 0, cx, H, '#64748b');
+      h += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,5"/>`;
+      [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330].forEach(a => {
+        h += `<circle cx="${cx + R * Math.cos(a * Math.PI / 180)}" cy="${cy - R * Math.sin(a * Math.PI / 180)}" r="2.5" fill="#64748b"/>`;
+      });
+      h += texto(cx + R + 10, cy + 16, '1') + texto(cx - R - 12, cy + 16, '-1') + texto(cx + 10, cy - R - 7, '1') + texto(cx + 12, cy + R + 16, '-1');
+
+      // arco do ângulo (mantém o sentido de ângulos negativos)
+      const volta = ang % 360, vr = volta * Math.PI / 180;
+      if (volta !== 0) {
+        h += `<path d="M ${cx + 30} ${cy} A 30 30 0 ${Math.abs(volta) > 180 ? 1 : 0} ${volta < 0 ? 1 : 0} ${cx + 30 * Math.cos(vr)} ${cy - 30 * Math.sin(vr)}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+        h += texto(cx + 50 * Math.cos(vr / 2), cy - 50 * Math.sin(vr / 2) + 4, `${ang}°`, '#f59e0b');
+      }
+      h += linha(cx, cy, px, py, '#22c55e', 2.5);
+
+      if (func === 'sin') h += linha(cx, py, px, py, '#64748b', 1, '3,3') + linha(px, cy, px, py, cor, 4);
+      else if (func === 'cos') h += linha(px, cy, px, py, '#64748b', 1, '3,3') + linha(cx, cy, px, cy, cor, 4);
+      else if (v !== null) {
+        let x = cx, y = cy;
+        if (func === 'tan') { x = cx + R; y = cy - R * v; h += linha(x, 0, x, H, '#475569', 1.5, '4,4') + linha(cx, cy, x, y, '#94a3b8', 1.5, '4,4') + linha(x, cy, x, y, cor, 4); }
+        if (func === 'cot') { x = cx + R * v; y = cy - R; h += linha(0, y, W, y, '#475569', 1.5, '4,4') + linha(cx, cy, x, y, '#94a3b8', 1.5, '4,4') + linha(cx, y, x, y, cor, 4); }
+        if (func === 'sec') { x = cx + R * v; h += linha(px, py, x, cy, '#94a3b8', 1.5, '4,4') + linha(cx, cy, x, cy, cor, 4); }
+        if (func === 'csc') { y = cy - R * v; h += linha(px, py, cx, y, '#94a3b8', 1.5, '4,4') + linha(cx, cy, cx, y, cor, 4); }
+        h += `<circle cx="${x}" cy="${y}" r="5" fill="${cor}"/>`;
+      }
+      h += `<circle cx="${px}" cy="${py}" r="14" fill="rgba(34,197,94,0.25)"/><circle cx="${px}" cy="${py}" r="6" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>`;
+      h += texto(W - 10, cy - 8, 'x') + texto(cx - 12, 14, 'y');
+
+      svg.innerHTML = h;
+      svg.setAttribute('aria-valuenow', ang);
+      el.querySelector('.tc-titulo').textContent = `${trigNome(func)}(${ang}°)`;
+      const fmt = n => n === null ? '—' : new Intl.NumberFormat(idiomaAtual, { maximumFractionDigits: 4 }).format(Math.abs(n) < 1e-10 ? 0 : n);
+      el.querySelectorAll('.tc-valores button').forEach(b => {
+        b.querySelector('b').textContent = fmt(trigValor(b.dataset.f, ang));
+        b.setAttribute('aria-pressed', b.dataset.f === func);
+      });
+    }
+
+    function montarCirculoTrig(raiz) {
+      const el = raiz.querySelector('.trig-circle');
+      if (!el) return;
+      const svg = el.querySelector('.tc-svg'), usar = el.querySelector('.tc-usar'), ampliar = el.querySelector('.tc-ampliar');
+
+      const girar = graus => {
+        el.dataset.angle = ((Math.round(graus) % 360) + 360) % 360;
+        desenharCirculoTrig(el);
+        usar.hidden = false;
+        usar.textContent = `${trigTxt('trig_use_angle', 'Analisar este ângulo')}: ${el.dataset.angle}°`;
+      };
+      const apontar = e => {
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        let a = Math.atan2(svg.clientHeight / 2 - p.y, p.x - svg.clientWidth / 2) * 180 / Math.PI;
+        const notavel = Math.round(a / 15) * 15; // encaixa nos múltiplos de 15°
+        girar(Math.abs(a - notavel) < 3 ? notavel : a);
+      };
+      svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); apontar(e); });
+      svg.addEventListener('pointermove', e => { if (svg.hasPointerCapture(e.pointerId)) apontar(e); });
+      svg.addEventListener('keydown', e => {
+        const passo = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+        if (passo) { e.preventDefault(); girar(parseFloat(el.dataset.angle) + passo); }
+      });
+      el.querySelectorAll('.tc-valores button').forEach(b => b.addEventListener('click', () => {
+        el.dataset.func = b.dataset.f;
+        desenharCirculoTrig(el);
+      }));
+      usar.addEventListener('click', () => {
+        fechar();
+        setTrig(el.dataset.func, el.dataset.angle);
+      });
+
+      const fechar = () => {
+        el.classList.remove('tc-cheia');
+        document.body.style.overflow = '';
+      };
+      ampliar.addEventListener('click', () => {
+        const cheia = el.classList.toggle('tc-cheia');
+        document.body.style.overflow = cheia ? 'hidden' : '';
+        ampliar.title = cheia ? trigTxt('chart_btn_close', 'Fechar') : trigTxt('chart_btn_expand', 'Ampliar gráfico');
+        ampliar.setAttribute('aria-label', ampliar.title);
+        ampliar.querySelector('path').setAttribute('d', cheia ? 'M6 6l12 12M18 6L6 18' : 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5');
+      });
+      el.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+      el.querySelector('.tc-baixar').addEventListener('click', () => {
+        const copia = svg.cloneNode(true);
+        copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const largura = 2400, altura = Math.round(largura * svg.clientHeight / svg.clientWidth);
+        copia.setAttribute('width', largura);
+        copia.setAttribute('height', altura);
+        const img = new Image();
+        img.onload = () => {
+          const tela = document.createElement('canvas');
+          tela.width = largura;
+          tela.height = altura;
+          tela.getContext('2d').drawImage(img, 0, 0);
+          const a = document.createElement('a');
+          a.download = 'circulo_trigonometrico.png';
+          a.href = tela.toDataURL('image/png');
+          a.click();
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copia));
+      });
+      // redesenha quando o tamanho muda (inclusive ao ampliar ou girar o aparelho)
+      new ResizeObserver(() => desenharCirculoTrig(el)).observe(svg);
+      desenharCirculoTrig(el);
+    }
+
+    if (typeof document !== 'undefined') {
+      const estilo = document.createElement('style');
+      estilo.textContent = `
+        .trig-circle { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; color:#f1f5f9; }
+        .tc-head, .tc-acoes { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+        .tc-head p { font-size:14px; font-weight:600; } .tc-titulo { color:#22d3ee; font-family:monospace; }
+        .tc-acoes button { width:34px; height:34px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+          border-radius:10px; color:#c4b5fd; background:rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.35); }
+        .tc-acoes svg { width:17px; height:17px; }
+        .tc-svg { display:block; width:100%; height:340px; margin:10px 0; border:1px solid #1e293b;
+          border-radius:10px; touch-action:none; cursor:grab; user-select:none; }
+        .tc-valores { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+        @media (max-width:639px) { .tc-valores { grid-template-columns:repeat(3,1fr); } }
+        @media (max-width:1023px) { .tc-svg { height:min(130vw, 62vh); min-height:260px; } }
+        .tc-valores button { padding:6px; border-radius:8px; border:1px solid #334155; background:#020617; color:#f1f5f9; font-family:monospace; }
+        .tc-valores span { display:block; font-size:11px; color:var(--c); } .tc-valores b { font-size:13px; }
+        .tc-valores button[aria-pressed="true"] { border-color:var(--c); box-shadow:0 0 0 1px var(--c) inset; }
+        .tc-dica { margin-top:8px; font-size:11px; text-align:center; color:#94a3b8; }
+        .tc-usar { display:block; margin:8px auto 0; padding:8px 14px; border-radius:8px; background:#7c3aed; color:#fff; font-size:13px; }
+        .tc-usar[hidden] { display:none; }
+        .tc-cheia { position:fixed; inset:0; z-index:9000; margin:0 !important; border-radius:0; overflow:auto;
+          padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)); }
+        .tc-cheia .tc-svg { height:max(220px, calc(100vh - 250px)); }
       `;
+      document.head.appendChild(estilo);
     }
