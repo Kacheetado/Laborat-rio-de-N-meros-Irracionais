@@ -1,5 +1,6 @@
-// MOTOR GRÁFICO SVG, ANÁLISE POLINOMIAL
-// VERSÃO 23.2
+// =========================================================================
+// MOTOR GRÁFICO SVG, ANÁLISE POLINOMIAL & PLANO COMPLEXO CANVAS 2D
+// VERSÃO 23.1 (MathGraph Engine + ComplexPlaneEngine)
 // =========================================================================
 
 // Helper interno de i18n com fallback seguro (compatível com t(key, opts))
@@ -11,6 +12,16 @@ function _t(key, defaultText) {
   return defaultText;
 }
 
+function _isTouchScreen() {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none), (pointer: coarse)').matches;
+}
+
+function _graphHeight() {
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  return w < 640 ? 520 : w < 1024 ? 420 : 300;
+}
+
+// =========================================================================
 // 1. UTILITÁRIOS MATEMÁTICOS, ABERTH-EHRLICH, PONTOS CRÍTICOS E GIRARD
 // =========================================================================
 
@@ -632,7 +643,8 @@ const ComplexMath = {
     const deg = this.formatNumber(this.argDeg(re, im), 2);
     const rStr = this.formatNumber(r, 3);
     const angleExpr = Number(deg) < 0 ? `(${deg}°)` : `${deg}°`;
-    return `${rStr}(cos ${angleExpr} + i·sen ${angleExpr})`;
+    const sin = _t('math_sin', 'sen');
+    return `${rStr}(cos ${angleExpr} + i·${sin} ${angleExpr})`;
   },
 
   formatEuler(re, im) {
@@ -649,12 +661,12 @@ const ComplexMath = {
   classify(re, im) {
     const a = this.cleanZero(re);
     const b = this.cleanZero(im);
-    if (a === 0 && b === 0) return 'Origem (0)';
+    if (a === 0 && b === 0) return _t('class_origin', 'Origem (0)');
     if (b === 0) {
-      return Number.isInteger(Number(a.toFixed(4))) ? 'Real Inteiro (ℤ)' : 'Real (ℝ)';
+      return Number.isInteger(Number(a.toFixed(4))) ? _t('class_integer', 'Real Inteiro (ℤ)') : _t('class_real', 'Real (ℝ)');
     }
-    if (a === 0) return 'Imaginário Puro';
-    return 'Complexo (ℂ \\ ℝ)';
+    if (a === 0) return _t('class_imaginary', 'Imaginário Puro');
+    return _t('class_complex', 'Complexo (ℂ \\ ℝ)');
   },
 
   distPointToSegment(px, py, x1, y1, x2, y2) {
@@ -736,50 +748,52 @@ const ComplexTooltipManager = {
           <span class="mg-tt-dot" style="width:10px;height:10px;border-radius:9999px;flex-shrink:0;"></span>
           <span class="mg-tt-name" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         </div>
+        <button type="button" class="mg-tt-close" style="display:none;margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:rgba(100,116,139,0.25);color:inherit;font-size:20px;order:3;flex-shrink:0;">×</button>
         <span class="mg-tt-badge" style="padding:2px 8px;border-radius:9999px;font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;background:rgba(30,41,59,0.9);color:#cbd5e1;flex-shrink:0;"></span>
       </div>
 
       <div style="margin-bottom:10px;padding:7px 10px;border-radius:12px;background:rgba(2,6,23,0.72);border:1px solid rgba(30,41,59,0.9);">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:600;">Forma Algébrica</div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:600;" data-tt="tt_algebraic">Forma Algébrica</div>
         <div class="mg-tt-alg" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;color:#ffffff;margin-top:2px;"></div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;">
         <div style="padding:6px 10px;border-radius:10px;background:rgba(30,41,59,0.45);border:1px solid rgba(30,41,59,0.85);">
-          <div style="font-size:10px;font-family:Inter,system-ui,sans-serif;color:#94a3b8;">Parte Real Re(z)</div>
+          <div style="font-size:10px;font-family:Inter,system-ui,sans-serif;color:#94a3b8;" data-tt="tt_real">Parte Real Re(z)</div>
           <div class="mg-tt-re" style="font-weight:600;color:#f1f5f9;margin-top:2px;"></div>
         </div>
         <div style="padding:6px 10px;border-radius:10px;background:rgba(30,41,59,0.45);border:1px solid rgba(30,41,59,0.85);">
-          <div style="font-size:10px;font-family:Inter,system-ui,sans-serif;color:#94a3b8;">Imaginária Im(z)</div>
+          <div style="font-size:10px;font-family:Inter,system-ui,sans-serif;color:#94a3b8;" data-tt="tt_imag">Imaginária Im(z)</div>
           <div class="mg-tt-im" style="font-weight:600;color:#f1f5f9;margin-top:2px;"></div>
         </div>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;">Módulo |z|</span>
+          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;" data-tt="tt_modulus">Módulo |z|</span>
           <span class="mg-tt-mod" style="font-weight:600;color:#f8fafc;"></span>
         </div>
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;">Argumento θ</span>
+          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;" data-tt="tt_argument">Argumento θ</span>
           <span class="mg-tt-arg" style="font-weight:600;color:#f8fafc;text-align:right;"></span>
         </div>
         <div style="padding-top:6px;border-top:1px solid rgba(30,41,59,0.85);">
-          <div style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:10px;margin-bottom:2px;">Forma Polar / Trigonométrica</div>
+          <div style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:10px;margin-bottom:2px;" data-tt="tt_polar">Forma Polar / Trigonométrica</div>
           <div class="mg-tt-polar" style="font-size:11px;color:#e2e8f0;word-break:break-word;"></div>
         </div>
         <div style="padding-top:2px;">
-          <div style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:10px;margin-bottom:2px;">Forma Exponencial (Euler)</div>
+          <div style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:10px;margin-bottom:2px;" data-tt="tt_euler">Forma Exponencial (Euler)</div>
           <div class="mg-tt-euler" style="font-size:11px;color:#e2e8f0;"></div>
         </div>
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid rgba(30,41,59,0.85);">
-          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;">Conjugado z̄</span>
+          <span style="color:#94a3b8;font-family:Inter,system-ui,sans-serif;font-size:11px;" data-tt="tt_conjugate">Conjugado z̄</span>
           <span class="mg-tt-conj" style="font-weight:600;color:#e2e8f0;"></span>
         </div>
       </div>
     `;
 
     document.body.appendChild(tt);
+    tt.querySelector('.mg-tt-close').addEventListener('click', () => this.hide());
     this.el = tt;
     return tt;
   },
@@ -803,6 +817,19 @@ const ComplexTooltipManager = {
     const rad = ComplexMath.argRad(vector.re, vector.im);
     const radFrac = formatRadian(rad);
 
+    tt.querySelectorAll('[data-tt]').forEach(el => {
+      el.textContent = _t(el.getAttribute('data-tt'), el.textContent);
+    });
+    const sheet = _isTouchScreen();
+    const closeBtn = tt.querySelector('.mg-tt-close');
+    closeBtn.style.display = sheet ? 'block' : 'none';
+    closeBtn.setAttribute('aria-label', _t('chart_btn_close', 'Fechar'));
+    tt.style.boxSizing = 'border-box';
+    tt.style.pointerEvents = sheet ? 'auto' : 'none';
+    tt.style.width = sheet ? 'min(420px, calc(100vw - 16px))' : '295px';
+    tt.style.maxHeight = sheet ? '48vh' : 'none';
+    tt.style.overflowY = sheet ? 'auto' : 'visible';
+
     tt.querySelector('.mg-tt-dot').style.backgroundColor = vector.color;
     const nameEl = tt.querySelector('.mg-tt-name');
     nameEl.textContent = vector.name;
@@ -817,6 +844,18 @@ const ComplexTooltipManager = {
     tt.querySelector('.mg-tt-polar').textContent = ComplexMath.formatPolar(vector.re, vector.im);
     tt.querySelector('.mg-tt-euler').textContent = ComplexMath.formatEuler(vector.re, vector.im);
     tt.querySelector('.mg-tt-conj').textContent = ComplexMath.formatAlgebraic(vector.re, -vector.im, 3);
+
+    if (sheet) {
+      // Painel fixo na borda oposta ao dedo, para não cobrir o vetor tocado
+      const atTop = clientY > window.innerHeight * 0.55;
+      tt.style.left = `${Math.max(8, (window.innerWidth - tt.offsetWidth) / 2)}px`;
+      tt.style.top = atTop ? '8px' : 'auto';
+      tt.style.bottom = atTop ? 'auto' : 'calc(8px + env(safe-area-inset-bottom, 0px))';
+      tt.style.opacity = '1';
+      tt.style.transform = 'scale(1)';
+      return;
+    }
+    tt.style.bottom = 'auto';
 
     const offset = 18;
     const margin = 12;
@@ -842,6 +881,8 @@ const ComplexTooltipManager = {
   hide() {
     if (!this.el) return;
     this.el.style.opacity = '0';
+    this.el.style.pointerEvents = 'none';
+    this.el.style.left = '-9999px';
     this.el.style.transform = 'scale(0.95)';
   }
 };
@@ -913,7 +954,7 @@ class ComplexPlaneEngine {
     this._onPointerDownBound = (e) => this._onPointerDown(e);
     this._onPointerMoveBound = (e) => this._onPointerMove(e);
     this._onPointerUpBound = (e) => this._onPointerUp(e);
-    this._onPointerLeaveBound = () => this._onPointerLeave();
+    this._onPointerLeaveBound = (e) => this._onPointerLeave(e);
     this._onDblClickBound = (e) => this._onDblClick(e);
     this._onWheelBound = (e) => this._onWheel(e);
     this._onResizeBound = () => this.resize();
@@ -1031,12 +1072,13 @@ class ComplexPlaneEngine {
   resize() {
     const parent = this.canvas.parentElement;
     if (!parent) return;
-    const rect = parent.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
+    const w = parent.clientWidth;
+    const h = parent.clientHeight;
+    if (w < 2 || h < 2) return;
 
-    this.width = rect.width;
-    this.height = rect.height;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.width = w;
+    this.height = h;
+    this.dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
 
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
@@ -1050,6 +1092,23 @@ class ComplexPlaneEngine {
     }
 
     this.requestRender();
+  }
+
+  // Redesenha em alta resolução só para exportar e depois restaura a tela
+  exportPNG(targetWidth = 2400) {
+    this.resize();
+    const { canvas, ctx, dpr } = this;
+    const scale = Math.max(dpr, targetWidth / this.width);
+    canvas.width = Math.round(this.width * scale);
+    canvas.height = Math.round(this.height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    this.render();
+    const url = canvas.toDataURL('image/png');
+    canvas.width = Math.round(this.width * dpr);
+    canvas.height = Math.round(this.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.render();
+    return url;
   }
 
   zoomAt(screenX, screenY, factor) {
@@ -1214,6 +1273,7 @@ class ComplexPlaneEngine {
         this.hoveredId = hit.vector.id;
         this.callbacks.onHover?.(hit.vector, pos.clientX, pos.clientY);
         this.requestRender();
+        return;
       } else if (isTouch && !hit) {
         this.hoveredId = null;
         this.callbacks.onHover?.(null);
@@ -1288,7 +1348,7 @@ class ComplexPlaneEngine {
       this.camY = this.panStartCam.y + dy / this.scale;
       this.targetCamX = this.camX;
       this.targetCamY = this.camY;
-      this.callbacks.onHover?.(null);
+      if (Math.hypot(dx, dy) > 6) this.callbacks.onHover?.(null);
       this.requestRender();
       return;
     }
@@ -1335,7 +1395,9 @@ class ComplexPlaneEngine {
     }
   }
 
-  _onPointerLeave() {
+  _onPointerLeave(e) {
+    // Em toque, "leave" dispara ao levantar o dedo: não fechar o cartão
+    if (e && e.pointerType === 'touch') return;
     if (!this.draggingVector && !this.isPanning) {
       this.hoveredId = null;
       this.dismissedTooltipId = null;
@@ -2127,7 +2189,8 @@ class MathGraph {
     if (complexCanvas) {
       const a = document.createElement('a');
       a.download = btn.getAttribute('data-filename') || 'plano_complexo.png';
-      a.href = complexCanvas.toDataURL('image/png');
+      const engine = MathGraph.mountComplex(complexCanvas);
+      a.href = engine ? engine.exportPNG() : complexCanvas.toDataURL('image/png');
       a.click();
       return;
     }
@@ -2156,7 +2219,7 @@ class MathGraph {
       }
     }
 
-    const exportW = 1200;
+    const exportW = 2400;
     const exportH = Math.round(exportW * (baseH / baseW));
     svg.setAttribute('width', String(exportW));
     svg.setAttribute('height', String(exportH));
@@ -2232,8 +2295,8 @@ class MathGraph {
     this.root = root;
     this.svg = root.querySelector('svg.math-graph-svg');
     this.config = config;
-    this.width = 600;
-    this.height = 300;
+    this.width = parseFloat(this.svg?.getAttribute('data-base-width')) || 600;
+    this.height = parseFloat(this.svg?.getAttribute('data-base-height')) || 300;
 
     // Janela de zoom/pan "virtual": o viewBox REAL do <svg> fica sempre fixo em
     // "0 0 width height" (nunca é escrito de novo); quem resolve o zoom é este
@@ -2297,6 +2360,10 @@ class MathGraph {
 
   bindEvents() {
     if (!this.svg) return;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe(this.svg.parentElement);
+    }
 
     this.svg.addEventListener('wheel', (e) => this.handleWheel(e), { passive: false });
     this.svg.addEventListener('mousedown', (e) => this.startPan(e));
@@ -2559,14 +2626,102 @@ class MathGraph {
 
     formatAxisNumber(val, step) {
       if (Math.abs(val) < step * 1e-4) return '0';
-      if (Math.abs(val) >= 1e6 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4)) {
-        return val.toExponential(1).replace(/\.0e/, 'e');
+      const abs = Math.abs(val);
+      const trim = s => s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      const stepExp = Math.floor(Math.log10(step) + 1e-9);
+      if (abs >= 1e6 || abs < 1e-4) {
+        const exp = Math.floor(Math.log10(abs));
+        const digits = Math.min(15, Math.max(1, exp - stepExp));
+        const [mant, e] = val.toExponential(digits).split('e');
+        return `${trim(mant)}e${e}`;
       }
-      const decimals = Math.min(8, Math.max(0, Math.ceil(-Math.log10(step)) + 1));
-      return String(parseFloat(val.toFixed(decimals)));
+      return trim(val.toFixed(Math.min(15, Math.max(0, -stepExp))));
+    }
+
+    formatTick(val, step) {
+      if (!this.config.isTrig) return this.formatAxisNumber(val, step);
+      // Frações de π só valem enquanto o passo é grande; depois, decimais de π
+      if (step >= Math.PI / 12 - 1e-9) return formatRadian(val);
+      if (Math.abs(val) < step * 1e-4) return '0';
+      return `${this.formatAxisNumber(val / Math.PI, step / Math.PI)}π`;
+    }
+
+    // Aumenta o passo enquanto os rótulos não couberem lado a lado
+    fitStepX(step, min, max) {
+      const span = max - min;
+      for (let n = 0; n < 6; n++) {
+        const chars = Math.max(this.formatTick(min + step, step).length,
+          this.formatTick(Math.floor(max / step) * step, step).length);
+        if ((step / span) * this.width >= chars * 6.5 + 8) break;
+        const mag = Math.pow(10, Math.floor(Math.log10(step) + 1e-9));
+        const lead = Math.round(step / mag);
+        step = this.config.isTrig ? step * 2 : (lead < 2 ? 2 : lead < 5 ? 5 : 10) * mag;
+      }
+      return step;
+    }
+
+    // Limite de zoom: além dele a precisão dos números do computador acaba
+    canZoomTo(x, y, w, h) {
+      const { xMin, xRange, yMin, yRange } = this.config;
+      const cx = xMin + ((x + w / 2) / this.width) * xRange;
+      const cy = yMin + ((this.height - (y + h / 2)) / this.height) * yRange;
+      const spanX = (w / this.width) * xRange;
+      const spanY = (h / this.height) * yRange;
+      const zoomingIn = w < this.view.w;
+      return !zoomingIn || (spanX >= Math.max(1, Math.abs(cx)) * 1e-8 &&
+                            spanY >= Math.max(1, Math.abs(cy)) * 1e-8);
     }
 
     // ---- Zoom, Pan e Touch (Precisão 1:1 independente da proporção do container) ----
+
+    zoomAnchor(point) {
+      if (!this.root.classList.contains('mg-full')) return point;
+      const { xMin, xRange, yMin, yRange } = this.config;
+      const ox = (-xMin / xRange) * this.width;
+      const oy = this.height + (yMin / yRange) * this.height;
+      const v = this.view;
+      const visible = ox >= v.x && ox <= v.x + v.w && oy >= v.y && oy <= v.y + v.h;
+      return visible ? { x: ox, y: oy } : point;
+    }
+
+    // No celular e em tela cheia, 1 unidade do SVG = 1 pixel da tela
+    fit() {
+      const svg = this.svg;
+      if (!svg || !svg.isConnected) return;
+      const full = this.root.classList.contains('mg-full');
+      let w = 600, h = 300;
+      if (full || window.innerWidth < 1024) {
+        w = svg.clientWidth;
+        if (w < 50) return;
+        if (full) {
+          const top = svg.getBoundingClientRect().top - this.root.getBoundingClientRect().top + this.root.scrollTop;
+          h = Math.max(240, this.root.clientHeight - top - 16);
+        } else {
+          h = Math.min(Math.max(360, w * 1.35), Math.max(260, window.innerHeight * 0.7));
+        }
+        h = Math.round(h);
+        svg.style.height = `${h}px`;
+        svg.style.maxHeight = 'none';
+      } else {
+        svg.style.height = '';
+        svg.style.maxHeight = '';
+      }
+      if (Math.abs(w - this.width) < 1 && Math.abs(h - this.height) < 1) return;
+
+      const kx = w / this.width, ky = h / this.height;
+      this.view.x *= kx;
+      this.view.w *= kx;
+      this.view.y *= ky;
+      this.view.h *= ky;
+      this.width = w;
+      this.height = h;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('data-base-width', w);
+      svg.setAttribute('data-base-height', h);
+      svg.querySelectorAll('.anim-draw').forEach(el => el.classList.remove('anim-draw'));
+      this.updateDynamicGrid();
+      this.resamplePaths();
+    }
 
     handleWheel(evt) {
       evt.preventDefault();
@@ -2581,12 +2736,14 @@ class MathGraph {
       // cerca de 500 mil vezes mais fundo que o piso antigo.
       if (newW < 1e-8 || newW > 500000) return;
 
-      const svgPt = this.clientToSvg(evt.clientX, evt.clientY);
+      let svgPt = this.clientToSvg(evt.clientX, evt.clientY);
       if (!svgPt) return;
+      svgPt = this.zoomAnchor(svgPt);
 
       const newX = svgPt.x - (svgPt.x - vb[0]) * zoom;
       const newY = svgPt.y - (svgPt.y - vb[1]) * zoom;
 
+      if (!this.canZoomTo(newX, newY, newW, newH)) return;
       this.setViewBox(newX, newY, newW, newH);
       this.scheduleViewUpdate(true);
     }
@@ -2605,6 +2762,7 @@ class MathGraph {
       const newX = vb[0] + (vb[2] - newW) / 2;
       const newY = vb[1] + (vb[3] - newH) / 2;
 
+      if (!this.canZoomTo(newX, newY, newW, newH)) return;
       this.setViewBox(newX, newY, newW, newH);
       this.scheduleViewUpdate(false);
     }
@@ -2665,6 +2823,7 @@ class MathGraph {
       } else if (evt.touches.length === 1) {
         const rect = this.svg.getBoundingClientRect();
         this.isTouchPanning = true;
+        this.trackCoordinates(evt.touches[0]);
         this.startTouchPanX = evt.touches[0].clientX;
         this.startTouchPanY = evt.touches[0].clientY;
         this.startTouchVb = this.getViewBox();
@@ -2695,14 +2854,15 @@ class MathGraph {
       // cerca de 500 mil vezes mais fundo que o piso antigo.
       if (newW < 1e-8 || newW > 500000) return;
 
-        const center = this.initialPinchSvgCenter || {
+        const center = this.zoomAnchor(this.initialPinchSvgCenter || {
           x: vb[0] + vb[2] / 2,
           y: vb[1] + vb[3] / 2
-        };
+        });
 
         const newX = center.x - (center.x - vb[0]) * zoomFactor;
         const newY = center.y - (center.y - vb[1]) * zoomFactor;
 
+        if (!this.canZoomTo(newX, newY, newW, newH)) return;
         this.setViewBox(newX, newY, newW, newH);
         this.scheduleViewUpdate(true);
       } else if (evt.touches.length === 1 && this.isTouchPanning) {
@@ -2743,6 +2903,7 @@ class MathGraph {
 
     scheduleViewUpdate(interacting) {
       this.isInteracting = interacting;
+      this.hideCrosshairsAndSnap();
       if (this.settleTimer) clearTimeout(this.settleTimer);
 
       // Remove clip-path/animação inicial para não cortar caminhos reamostrados
@@ -2766,23 +2927,27 @@ class MathGraph {
 
     computeStepX(visibleSpanX) {
       if (this.config.isTrig) {
-        const targetPi = visibleSpanX / (8 * Math.PI);
+        const ticks = Math.max(4, Math.min(12, Math.round(this.width / 75)));
+        const targetPi = visibleSpanX / (ticks * Math.PI);
         const piSteps = [1 / 64, 1 / 48, 1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1, 2, 4, 8];
-        for (const s of piSteps) {
-          if (s >= targetPi) return s * Math.PI;
+        // Abaixo de π/64, segue a escala decimal (múltiplos de π)
+        if (targetPi >= 1 / 64) {
+          for (const s of piSteps) {
+            if (s >= targetPi) return s * Math.PI;
+          }
         }
         const mag = Math.pow(10, Math.floor(Math.log10(Math.max(targetPi, 1e-9))));
         const mult = (targetPi / mag > 5) ? 10 : (targetPi / mag > 2 ? 5 : (targetPi / mag > 1 ? 2 : 1));
         return mult * mag * Math.PI;
       }
 
-      const raw = visibleSpanX / 8;
+      const raw = visibleSpanX / Math.max(4, Math.min(12, Math.round(this.width / 75)));
       const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
       return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
     }
 
     computeStepY(visibleSpanY) {
-      const raw = visibleSpanY / 6;
+      const raw = visibleSpanY / Math.max(4, Math.min(12, Math.round(this.height / 50)));
       const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-12))));
       return (raw / mag > 5) ? 10 * mag : (raw / mag > 2 ? 5 * mag : (raw / mag > 1 ? 2 * mag : mag));
     }
@@ -2810,7 +2975,7 @@ class MathGraph {
       const visibleSpanY = mathYMax - mathYMin;
       if (!isFinite(visibleSpanX) || visibleSpanX <= 0 || !isFinite(visibleSpanY) || visibleSpanY <= 0) return;
 
-      const xStep = this.computeStepX(visibleSpanX);
+      const xStep = this.fitStepX(this.computeStepX(visibleSpanX), mathXMin, mathXMax);
       const yStep = this.computeStepY(visibleSpanY);
       if (!isFinite(xStep) || xStep <= 0 || !isFinite(yStep) || yStep <= 0) return;
 
@@ -2827,10 +2992,6 @@ class MathGraph {
       const mainAxisX = this.svg.querySelector('.main-axis-x');
       const mainAxisY = this.svg.querySelector('.main-axis-y');
       if (mainAxisX) {
-        // x1/x2 cuidam do comprimento (sempre a mesma folga); y1/y2 é onde a
-        // linha cruza o eixo Y — isso MUDA a cada pan/zoom (é xAxisY, não uma
-        // constante), e estava ficando parado no valor da renderização
-        // estática inicial, daí o eixo "andar sozinho" pela tela.
         mainAxisX.setAttribute('x1', xLineLeft);
         mainAxisX.setAttribute('x2', xLineRight);
         mainAxisX.setAttribute('y1', xAxisY);
@@ -2851,14 +3012,16 @@ class MathGraph {
       let html = '';
 
       const labelXAxisY = Math.min(Math.max(xAxisY, 14), this.height - 22);
-      const labelYAxisX = Math.min(Math.max(yAxisX, 42), this.width - 12);
+      const yChars = Math.max(this.formatAxisNumber(Math.floor(mathYMax / yStep) * yStep, yStep).length,
+        this.formatAxisNumber(Math.ceil(mathYMin / yStep) * yStep, yStep).length);
+      const labelYAxisX = Math.min(Math.max(yAxisX, 42, yChars * 6.5 + 12), this.width - 12);
 
       const startX = Math.ceil(mathXMin / xStep) * xStep;
       let guardX = 0;
       for (let i = startX; i <= mathXMax + xStep * 0.001 && guardX++ < 80; i += xStep) {
         if (Math.abs(i) < xStep * 1e-4) continue;
         const tx = this.toScreenX(i);
-        const label = isTrig ? formatRadian(i) : this.formatAxisNumber(i, xStep);
+        const label = this.formatTick(i, xStep);
         html += `<line x1="${tx}" y1="${yLineTop}" x2="${tx}" y2="${yLineBot}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
         html += `<line x1="${tx}" y1="${xAxisY - 4}" x2="${tx}" y2="${xAxisY + 4}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
         html += `<text x="${tx}" y="${labelXAxisY + 15}" fill="#94a3b8" font-size="${fontSize}" text-anchor="middle">${label}</text>`;
@@ -3082,8 +3245,8 @@ class MathGraph {
 
         const visXSpan = (vw / this.width) * xRange;
         const visYSpan = (vh / this.height) * yRange;
-        const decX = Math.min(6, Math.max(2, Math.ceil(-Math.log10(Math.max(visXSpan / 100, 1e-8)))));
-        const decY = Math.min(6, Math.max(2, Math.ceil(-Math.log10(Math.max(visYSpan / 100, 1e-8)))));
+        const decX = Math.min(12, Math.max(2, Math.ceil(-Math.log10(Math.max(visXSpan / 100, 1e-8)))));
+        const decY = Math.min(12, Math.max(2, Math.ceil(-Math.log10(Math.max(visYSpan / 100, 1e-8)))));
 
         const mainRe = this.svg.querySelector('[data-graph-path-re="0"]');
         const mainIm = this.svg.querySelector('[data-graph-path-im="0"]');
@@ -3180,7 +3343,7 @@ class MathGraph {
 
         const displayX = snapped ? snapped.x : mathX;
         const displayY = snapped ? snapped.y : mathY;
-        const xFmt = isTrig ? `${formatRadian(displayX)}` : displayX.toFixed(decX);
+        const xFmt = isTrig && visXSpan > 1 ? formatRadian(displayX) : displayX.toFixed(decX);
 
         if (mouseSpan) {
           mouseSpan.textContent = `(${xFmt}, ${displayY.toFixed(decY)})`;
@@ -3264,7 +3427,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
     return trigRegex.test(exprText);
   })();
 
-  const width = 600, height = 300;
+  const width = 600, height = _graphHeight();
   const criticalPoints = Array.isArray(options.criticalPoints) ? options.criticalPoints : [];
   const inflectionPoints = Array.isArray(options.inflectionPoints) ? options.inflectionPoints : [];
 
@@ -3500,7 +3663,7 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
       if (Math.abs(i) < xStep * 1e-4) continue;
       const tx = toScreenX(i);
       const labelX = isTrig ? formatRadian(i) : parseFloat(i.toFixed(3));
-      gridEixos += `<line x1="${tx}" y1="-300" x2="${tx}" y2="600" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
+      gridEixos += `<line x1="${tx}" y1="${-height}" x2="${tx}" y2="${height * 2}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" vector-effect="non-scaling-stroke" />`;
       ticksEixos += `<line x1="${tx}" y1="${xAxisY - 4}" x2="${tx}" y2="${xAxisY + 4}" stroke="#64748b" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
       ticksEixos += `<text x="${tx}" y="${xAxisY + 16}" fill="#94a3b8" font-size="10" text-anchor="middle">${labelX}</text>`;
     }
@@ -3611,7 +3774,9 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
 
   const homeBtnTitle = _t('chart_btn_home', 'Centralizar Gráfico (0,0)');
   const titleCartesian = _t('chart_title_cartesian', 'Plano Cartesiano com Suporte a <strong>R &rarr; C</strong>');
-  const subTitleText = isTrig
+  const subTitleText = _isTouchScreen()
+    ? _t('chart_subtitle_touch', 'Linha contínua: Parte Real / Tracejada: Parte Im. (Pinça para zoom, arraste para mover)')
+    : isTrig
     ? _t('chart_subtitle_trig_interactive', 'Linha contínua: Parte Real / Tracejada: Parte Im. (Zoom & Pan livre em Radianos)')
     : _t('chart_subtitle_poly', 'Linha contínua: Parte Real / Tracejada: Parte Im. (Scroll para Zoom, arraste para Pan)');
   const downloadBtnTitle = _t('chart_btn_download', 'Baixar Imagem do Gráfico (PNG)');
@@ -3723,10 +3888,10 @@ function gerarSvgFuncaoGeral(input, axisVar = 'x', roots = [], options = {}) {
           </g>
 
           <line class="main-axis-x" x1="-600" y1="${xAxisY}" x2="1200" y2="${xAxisY}" stroke="#334155" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-          <line class="main-axis-y" x1="${yAxisX}" y1="-300" x2="${yAxisX}" y2="600" stroke="#334155" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+          <line class="main-axis-y" x1="${yAxisX}" y1="${-height}" x2="${yAxisX}" y2="${height * 2}" stroke="#334155" stroke-width="1.5" vector-effect="non-scaling-stroke" />
 
           <line class="crosshair-x" x1="-600" y1="0" x2="1200" y2="0" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="3,3" style="opacity: 0; pointer-events: none;" vector-effect="non-scaling-stroke" />
-          <line class="crosshair-y" x1="0" y1="-300" x2="0" y2="600" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="3,3" style="opacity: 0; pointer-events: none;" vector-effect="non-scaling-stroke" />
+          <line class="crosshair-y" x1="0" y1="${-height}" x2="0" y2="${height * 2}" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="3,3" style="opacity: 0; pointer-events: none;" vector-effect="non-scaling-stroke" />
 
           ${pathsSvg}
           ${pontosSvg}
@@ -3837,7 +4002,7 @@ const gerarSvgGraficoPolinomio = (coeffs, roots = null, v = 'x', options = {}) =
 };
 
 // =========================================================================
-// PLANO COMPLEXO DE ARGAND-GAUSS INTERATIVO (CANVAS 2D + TOOLTIP GLASSMORPHISM)
+// PLANO COMPLEXO DE ARGAND-GAUSS INTERATIVO
 // =========================================================================
 
 function gerarSvgPlanoComplexo(allRoots, options = {}) {
@@ -3885,7 +4050,8 @@ function gerarSvgPlanoComplexo(allRoots, options = {}) {
   const complexTitle = _t('solver_complex_title', 'Plano Complexo de Argand-Gauss · ℂ');
   const complexDownloadTitle = _t('chart_btn_download_short', 'Baixar Imagem (PNG)');
   const complexFilename = _t('chart_complex_filename', 'plano_complexo.png');
-  const hudHint = _t('chart_complex_hud_hint', 'Passe o mouse sobre um vetor para inspecionar forma algébrica, polar e Euler');
+  const hudKey = _isTouchScreen() ? 'chart_complex_hud_touch' : 'chart_complex_hud_hint';
+  const hudHint = _t(hudKey, 'Passe o mouse sobre um vetor para inspecionar forma algébrica, polar e Euler');
 
   const lblCartBtn = _t('chart_complex_btn_grid', 'Grade');
   const titleCartBtn = _t('chart_complex_title_grid', 'Alternar Grade Cartesiana');
@@ -3941,7 +4107,7 @@ function gerarSvgPlanoComplexo(allRoots, options = {}) {
       </div>
 
       <!-- HUD Inferior -->
-      <div class="complex-hud mt-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10.5px] font-mono text-slate-400 truncate text-center" data-default-text="${hudHint}" data-i18n="chart_complex_hud_hint">
+      <div class="complex-hud mt-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10.5px] font-mono text-slate-400 sm:truncate text-center" data-default-text="${hudHint}" data-i18n="${hudKey}">
         ${hudHint}
       </div>
     </div>
@@ -3959,7 +4125,7 @@ function gerarSvgAnaliseHibrida(funcs, axisVar = 'x') {
   if (typeof Math.csc === 'undefined') Math.csc = (x) => 1 / Math.sin(x);
   if (typeof Math.cot === 'undefined') Math.cot = (x) => 1 / Math.tan(x);
 
-  const width = 600, height = 300;
+  const width = 600, height = _graphHeight();
   const xMin = -6, xMax = 6;
   const xRange = xMax - xMin;
   const steps = 400;
@@ -4102,3 +4268,121 @@ function gerarSvgAnaliseHibrida(funcs, axisVar = 'x') {
     </div>
   `;
 }
+// =========================================================================
+// RESPONSIVIDADE, TELA AMPLIADA E MONTAGEM AUTOMÁTICA
+// =========================================================================
+(function () {
+  if (typeof document === 'undefined') return;
+  const ROOTS = '.math-graph-root, .complex-plane-root, .hybrid-graph-container';
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .mg-expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+      width:34px; height:34px; padding:0; margin-left:4px; border-radius:10px; cursor:pointer;
+      color:#c4b5fd; background:rgba(139,92,246,0.14); border:1px solid rgba(139,92,246,0.35);
+      transition:background-color .15s, color .15s, transform .15s; }
+    .mg-expand:hover { color:#fff; background:rgba(139,92,246,0.32); }
+    .mg-expand:active { transform:scale(0.92); }
+    .mg-expand:focus-visible { outline:2px solid #a78bfa; outline-offset:2px; }
+    .mg-expand svg { width:17px; height:17px; }
+    .hybrid-graph-container > .mg-expand { display:flex; margin:0 0 8px auto; }
+    @media (prefers-reduced-motion: reduce) { .mg-expand { transition:none; } }
+    @media (max-width: 1023px) {
+      .math-graph-root, .complex-plane-root, .hybrid-graph-container { padding: 10px !important; }
+      .math-graph-root svg.math-graph-svg, .hybrid-graph-container > svg { max-height: none !important; }
+      .complex-plane-root > .relative { height: min(95vw, 520px) !important; }
+    }
+    @media (max-width: 639px) {
+      .hybrid-graph-container > svg text { font-size: 18px; }
+      .math-graph-root svg.math-graph-svg text { font-size: 12px; }
+    }
+    @media (hover: none) {
+      .complex-plane-root .opacity-0, .math-graph-root .opacity-0 { opacity: 1 !important; }
+    }
+    .mg-full { position:fixed !important; inset:0; z-index:9000; margin:0 !important; border-radius:0 !important;
+      height:100% !important; overflow:auto !important; background:#0f172a !important;
+      padding:calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+    .mg-full svg.math-graph-svg { width:100% !important; }
+    .mg-full.hybrid-graph-container > svg {
+      max-height:none !important; width:min(100%, calc((100vh - 170px) * var(--mg-ratio, 2))) !important; }
+    .mg-full.complex-plane-root > .relative { height:max(260px, calc(100vh - 170px)) !important; }
+  `;
+  document.head.appendChild(style);
+
+  let open = null;
+
+  function setButton(btn, isOpen) {
+    const path = isOpen
+      ? 'M6 6l12 12M18 6L6 18'
+      : 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5';
+    const label = isOpen ? _t('chart_btn_close', 'Fechar') : _t('chart_btn_expand', 'Ampliar gráfico');
+    btn.innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function refit(root) {
+    requestAnimationFrame(() => MathGraph.instances.get(root)?.fit());
+    const engine = MathGraph.complexInstances.get(root);
+    if (engine) requestAnimationFrame(() => { engine.resize(); engine.resetCamera(); });
+  }
+
+  function close() {
+    if (!open) return;
+    const { root, mark, btn, overflow } = open;
+    open = null;
+    root.classList.remove('mg-full');
+    if (mark.parentNode) mark.replaceWith(root);
+    else root.remove();
+    document.body.style.overflow = overflow;
+    setButton(btn, false);
+    ComplexTooltipManager.hide();
+    refit(root);
+  }
+
+  function expand(root, btn) {
+    const svg = root.querySelector('svg.math-graph-svg') || root.querySelector(':scope > svg');
+    if (svg) {
+      const [, , w, h] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+      root.style.setProperty('--mg-ratio', w / h);
+    }
+    const mark = document.createComment('mg');
+    root.replaceWith(mark);
+    open = { root, mark, btn, overflow: document.body.style.overflow };
+    document.body.appendChild(root);
+    document.body.style.overflow = 'hidden';
+    root.classList.add('mg-full');
+    setButton(btn, true);
+    refit(root);
+  }
+
+  function addButton(root) {
+    if (root.querySelector('.mg-expand')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mg-expand';
+    setButton(btn, false);
+    btn.addEventListener('click', () => (open && open.root === root ? close() : expand(root, btn)));
+    const download = root.querySelector('.math-graph-download');
+    if (download) download.after(btn);
+    else root.prepend(btn);
+  }
+
+  let pending = false;
+  function scan() {
+    pending = false;
+    // Se a página recriou os resultados, descarta o gráfico ampliado antigo
+    if (open && !open.mark.isConnected) close();
+    MathGraph.mountAll(document);
+    document.querySelectorAll(ROOTS).forEach(addButton);
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(scan);
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  schedule();
+})();
