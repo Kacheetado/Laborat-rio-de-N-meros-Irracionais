@@ -1,5 +1,33 @@
 ## 📝 Histórico de Versões
 
+## [1.2.1]
+- **Novo:** Círculo trigonométrico interativo, com ponto arrastável e as seis funções atualizadas ao vivo
+- **Novo:** Zoom, tela cheia e download em PNG no círculo trigonométrico
+- **Melhoria:** Internacionalização completa do motor de logaritmos
+- **Melhoria:** Tradução dos textos pendentes na aba "Funções trigonométricas"
+- **Melhoria:** Formato do círculo trigonométrico adaptável à tela
+- **Correção:** Textos em idioma errado e erros de grafia nas traduções
+
+## [1.2.0]
+- **Novo:** Botão para ampliar os gráficos cartesiano e complexo em tela cheia
+- **Novo:** Painel de informações dos vetores do plano complexo adaptado para telas de toque, com botão de fechar
+- **Novo:** Exibição das coordenadas ao tocar no plano cartesiano
+- **Melhoria:** Tradução dos textos pendentes nos gráficos, incluindo forma fatorada, relações de Girard e cartão dos vetores
+- **Melhoria:** Gráficos maiores e mais legíveis em celulares e tablets
+- **Melhoria:** Maior resolução do plano complexo e das imagens baixadas dos gráficos
+- **Melhoria:** Zoom do plano cartesiano em tela cheia centralizado na origem
+- **Correção:** Plano complexo que só aparecia após passar o mouse sobre ele
+- **Correção:** Eixos do plano cartesiano que não acompanhavam a grade e a curva durante o zoom
+- **Correção:** Números dos eixos que se repetiam com muito zoom
+
+## [1.1.9]
+- **Melhoria:** Zoom do gráfico cartesiano reconstruído para suportar zooms profundos
+- **Melhoria:** Profundidade máxima de zoom ampliada em centenas de milhares de vezes
+- **Correção:** Traçado da curva que desaparecia em zoom profundo por falsa detecção de assíntota
+- **Correção:** Serrilhado da curva perto de raízes de polinômios
+- **Correção:** Instabilidade visual (tremido, piscadas, sumiço de elementos) em zoom profundo
+- **Correção:** Eixos cartesianos que se deslocavam e saíam da tela durante zoom
+
 ## [1.1.8]
 - **Novo:** Forma fatorada do polinômio na aba "Solucionador de Polinômios"
 - **Novo:** Soma do produto das raízes tomado 2 a 2 na aba "Solucionador de Polinômios"
