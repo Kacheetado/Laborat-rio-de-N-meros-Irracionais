@@ -339,6 +339,11 @@
             </div>
           </div>
           <svg class="tc-svg" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360"></svg>
+          <div class="tc-zoom">
+            <button type="button" data-z="0.8" aria-label="Zoom −">−</button>
+            <button type="button" data-z="1.25" aria-label="Zoom +">+</button>
+            <button type="button" data-z="0" aria-label="Reset zoom">1:1</button>
+          </div>
           <div class="tc-valores">${Object.keys(TRIG_CORES).map(f =>
             `<button type="button" data-f="${f}" style="--c:${TRIG_CORES[f]}"><span>${trigNome(f)}</span><b></b></button>`).join('')}</div>
           <p class="tc-dica">${trigTxt('trig_drag_hint', 'Arraste o ponto para girar o ângulo e toque em uma função para vê-la no círculo')}</p>
@@ -353,7 +358,7 @@
       const W = svg.clientWidth, H = svg.clientHeight;
       if (W < 50 || H < 50) return;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.32, r = ang * Math.PI / 180;
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.32 * (parseFloat(el.dataset.zoom) || 1), r = ang * Math.PI / 180;
       const px = cx + R * Math.cos(r), py = cy - R * Math.sin(r);
       const cor = TRIG_CORES[func], v = trigValor(func, ang);
       const linha = (x1, y1, x2, y2, s, w = 1.5, dash = '') =>
@@ -420,8 +425,46 @@
         const notavel = Math.round(a / 15) * 15; // encaixa nos múltiplos de 15°
         girar(Math.abs(a - notavel) < 3 ? notavel : a);
       };
-      svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); apontar(e); });
-      svg.addEventListener('pointermove', e => { if (svg.hasPointerCapture(e.pointerId)) apontar(e); });
+      // fator 0 volta ao enquadramento inicial; a origem fica sempre no centro
+      const zoom = fator => {
+        const atual = parseFloat(el.dataset.zoom) || 1;
+        el.dataset.zoom = fator ? Math.min(6, Math.max(0.25, atual * fator)) : 1;
+        desenharCirculoTrig(el);
+      };
+      el.querySelectorAll('.tc-zoom button').forEach(bt => bt.addEventListener('click', () => zoom(Number(bt.dataset.z))));
+      svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+
+      // um dedo gira o ângulo, dois dedos fazem zoom
+      const dedos = new Map();
+      let distancia = 0, pinca = false, antes = null;
+      const medir = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); };
+      svg.addEventListener('pointerdown', e => {
+        svg.setPointerCapture(e.pointerId);
+        dedos.set(e.pointerId, e);
+        if (dedos.size === 1) {
+          pinca = false;
+          antes = { angulo: el.dataset.angle, oculto: usar.hidden, texto: usar.textContent };
+          apontar(e);
+        } else if (dedos.size === 2) {
+          // o primeiro dedo da pinça não deve mudar o ângulo
+          pinca = true;
+          el.dataset.angle = antes.angulo;
+          usar.hidden = antes.oculto;
+          usar.textContent = antes.texto;
+          distancia = medir();
+          desenharCirculoTrig(el);
+        }
+      });
+      svg.addEventListener('pointermove', e => {
+        if (!dedos.has(e.pointerId)) return;
+        dedos.set(e.pointerId, e);
+        if (dedos.size === 2) {
+          const nova = medir();
+          if (distancia > 0) zoom(nova / distancia);
+          distancia = nova;
+        } else if (!pinca) apontar(e);
+      });
+      ['pointerup', 'pointercancel'].forEach(tipo => svg.addEventListener(tipo, e => dedos.delete(e.pointerId)));
       svg.addEventListener('keydown', e => {
         const passo = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
         if (passo) { e.preventDefault(); girar(parseFloat(el.dataset.angle) + passo); }
@@ -483,6 +526,9 @@
         .tc-acoes svg { width:17px; height:17px; }
         .tc-svg { display:block; width:100%; height:340px; margin:10px 0; border:1px solid #1e293b;
           border-radius:10px; touch-action:none; cursor:grab; user-select:none; }
+        .tc-zoom { display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px; }
+        .tc-zoom button { min-width:36px; height:34px; padding:0 8px; border-radius:10px; font-family:monospace;
+          color:#c4b5fd; background:rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.35); }
         .tc-valores { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
         @media (max-width:639px) { .tc-valores { grid-template-columns:repeat(3,1fr); } }
         @media (max-width:1023px) { .tc-svg { height:min(130vw, 62vh); min-height:260px; } }
@@ -494,7 +540,7 @@
         .tc-usar[hidden] { display:none; }
         .tc-cheia { position:fixed; inset:0; z-index:9000; margin:0 !important; border-radius:0; overflow:auto;
           padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)); }
-        .tc-cheia .tc-svg { height:max(220px, calc(100vh - 250px)); }
+        .tc-cheia .tc-svg { height:max(200px, calc(100vh - 292px)); }
       `;
       document.head.appendChild(estilo);
     }
