@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratório de Números Irracionais</title>
+  <title data-i18n="app_title">Laboratório de Números Irracionais</title>
 
   <link rel="icon" type="image/png" href="favicon.png">
 
@@ -254,59 +254,95 @@
         <!-- Marca Limpa -->
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M5 17.5L8.2 21.5L13.2 8.5H23" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="18.5" cy="17.5" r="3" stroke="currentColor" stroke-width="2" />
-            </svg>
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-mono text-base font-bold flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow shrink-0">
+            &Ropf;
+          </div>
           </div>
           <h1 data-i18n="app_title" class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
             Laboratório de Números Irracionais
           </h1>
         </div>
 
-          <!-- Seletor de Idiomas -->
-          <div class="inline-flex bg-[#2c2c2c] border border-[#3e3e3e] rounded-lg p-0.5 text-xs font-medium notranslate">
-            <button onclick="mudarIdioma('pt')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="pt">PT</button>
-            <button onclick="mudarIdioma('en')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="en">EN</button>
-            <button onclick="mudarIdioma('es')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="es">ES</button>
-            <button onclick="mudarIdioma('fr')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="fr">FR</button>
-          </div>
+          <!-- Seletor de Idioma + Tema, agrupados do lado direito -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="inline-flex bg-[#2c2c2c] border border-[#3e3e3e] rounded-lg p-0.5 text-xs font-medium notranslate">
+              <button onclick="mudarIdioma('pt')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="pt">PT</button>
+              <button onclick="mudarIdioma('en')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="en">EN</button>
+              <button onclick="mudarIdioma('es')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="es">ES</button>
+              <button onclick="mudarIdioma('fr')" class="lang-btn px-2.5 py-1 rounded-md transition-colors" data-lang="fr">FR</button>
+            </div>
 
-          <!-- Toggle Dark/Light Mode -->
-          <button id="theme-toggle" onclick="toggleTheme()"
-            class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#2c2c2c] hover:bg-[#3a3a3a] text-neutral-300 hover:text-white border border-[#3e3e3e] transition-colors"
-            title="Alternar Tema">
-            <svg id="theme-toggle-dark-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-            </svg>
-            <svg id="theme-toggle-light-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
-          </button>
+            <!-- Toggle Dark/Light Mode -->
+            <button id="theme-toggle" onclick="toggleTheme()"
+              class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#2c2c2c] hover:bg-[#3a3a3a] text-neutral-300 hover:text-white border border-[#3e3e3e] transition-colors"
+              title="Alternar Tema">
+              <svg id="theme-toggle-dark-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+              </svg>
+              <svg id="theme-toggle-light-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Barra de Navegação (4 Módulos) -->
     <div class="bg-white/95 dark:bg-edge-nav/95 backdrop-blur-md border-b border-neutral-200 dark:border-[#383838] transition-colors duration-300">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-sm" aria-label="Módulos do Laboratório">
-        <button onclick="switchTab('tfa')" id="tab-tfa" class="tab-btn active">
-          <span class="tab-index">1</span>
-          <span data-i18n="tab_tfa">Verificador TFA</span>
-        </button>
-        <button onclick="switchTab('solver')" id="tab-solver" class="tab-btn">
-          <span class="tab-index">2</span>
-          <span data-i18n="tab_solver">Solucionador de Polinômios</span>
-        </button>
-        <button onclick="switchTab('trig')" id="tab-trig" class="tab-btn">
-          <span class="tab-index">3</span>
-          <span data-i18n="tab_trig">Funções Trigonométricas</span>
-        </button>
-        <button onclick="switchTab('log')" id="tab-log" class="tab-btn">
-          <span class="tab-index">4</span>
-          <span data-i18n="tab_log">Logaritmos</span>
-        </button>
-      </nav>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+
+        <!-- Telas que comportam as 4 abas: barra horizontal normal -->
+        <nav class="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar text-sm" aria-label="Módulos do Laboratório">
+          <button onclick="switchTab('tfa')" id="tab-tfa" class="tab-btn active">
+            <span class="tab-index">1</span>
+            <span data-i18n="tab_tfa">Verificador TFA</span>
+          </button>
+          <button onclick="switchTab('solver')" id="tab-solver" class="tab-btn">
+            <span class="tab-index">2</span>
+            <span data-i18n="tab_solver">Solucionador de Polinômios</span>
+          </button>
+          <button onclick="switchTab('trig')" id="tab-trig" class="tab-btn">
+            <span class="tab-index">3</span>
+            <span data-i18n="tab_trig">Funções Trigonométricas</span>
+          </button>
+          <button onclick="switchTab('log')" id="tab-log" class="tab-btn">
+            <span class="tab-index">4</span>
+            <span data-i18n="tab_log">Logaritmos</span>
+          </button>
+        </nav>
+
+        <!-- Telas pequenas: barra compacta (dropdown) em vez de rolagem lateral -->
+        <div class="sm:hidden relative">
+          <button type="button" id="mobileTabToggle" onclick="toggleMobileTabMenu()"
+                  class="tab-btn active w-full justify-between" aria-haspopup="true" aria-expanded="false"
+                  aria-label="Módulos do Laboratório">
+            <span class="flex items-center gap-2">
+              <span class="tab-index" id="mobileTabIndex">1</span>
+              <span id="mobileTabLabel" data-i18n="tab_tfa">Verificador TFA</span>
+            </span>
+            <svg id="mobileTabChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="mobileTabMenu"
+               class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-neutral-200 dark:border-edge-border bg-white dark:bg-edge-card shadow-soft dark:shadow-soft-dark overflow-hidden z-20">
+            <button type="button" onclick="switchTab('tfa')" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm text-left hover:bg-neutral-100 dark:hover:bg-edge-hover transition-colors">
+              <span class="tab-index">1</span><span data-i18n="tab_tfa">Verificador TFA</span>
+            </button>
+            <button type="button" onclick="switchTab('solver')" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm text-left hover:bg-neutral-100 dark:hover:bg-edge-hover transition-colors">
+              <span class="tab-index">2</span><span data-i18n="tab_solver">Solucionador de Polinômios</span>
+            </button>
+            <button type="button" onclick="switchTab('trig')" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm text-left hover:bg-neutral-100 dark:hover:bg-edge-hover transition-colors">
+              <span class="tab-index">3</span><span data-i18n="tab_trig">Funções Trigonométricas</span>
+            </button>
+            <button type="button" onclick="switchTab('log')" class="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm text-left hover:bg-neutral-100 dark:hover:bg-edge-hover transition-colors">
+              <span class="tab-index">4</span><span data-i18n="tab_log">Logaritmos</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
     </div>
   </header>
 
@@ -657,7 +693,6 @@
     <!-- Barra Inferior -->
     <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center text-neutral-500 gap-3">
       <p data-i18n="footer_copyright">© 2026 Laboratório de Números Irracionais. Todos os direitos reservados.</p>
-      <span class="font-mono text-[11px] text-neutral-500">KaTeX &middot; Nerdamer CAS &middot; PWA</span>
     </div>
   </footer>
 
@@ -716,7 +751,30 @@
       if (typeof analisarLogaritmo === 'function') analisarLogaritmo();
     }
 
+    // Barra compacta (dropdown) de módulos para telas pequenas
+    function toggleMobileTabMenu(forceOpen) {
+      const menu = document.getElementById('mobileTabMenu');
+      const toggleBtn = document.getElementById('mobileTabToggle');
+      const chevron = document.getElementById('mobileTabChevron');
+      if (!menu || !toggleBtn) return;
+      const open = forceOpen !== undefined ? forceOpen : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('mobileTabMenu');
+      const toggleBtn = document.getElementById('mobileTabToggle');
+      if (!menu || !toggleBtn || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && !toggleBtn.contains(e.target)) {
+        toggleMobileTabMenu(false);
+      }
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
+      const TAB_INDEX = { tfa: '1', solver: '2', trig: '3', log: '4' };
+
       // Garante switchTab seguro para os 4 módulos mesmo que app.js ainda liste as abas antigas
       window.switchTab = function (tabId) {
         const activeTabs = ['tfa', 'solver', 'trig', 'log'];
@@ -728,6 +786,20 @@
           if (pane) pane.classList.toggle('hidden', id !== tabId);
           if (btn) btn.classList.toggle('active', id === tabId);
         });
+
+        // Sincroniza o rótulo da barra compacta (mobile) com a aba ativa e fecha o menu
+        const sourceBtn = document.getElementById('tab-' + tabId);
+        const mobileIndexEl = document.getElementById('mobileTabIndex');
+        const mobileLabelEl = document.getElementById('mobileTabLabel');
+        if (mobileIndexEl) mobileIndexEl.textContent = TAB_INDEX[tabId] || '';
+        if (sourceBtn && mobileLabelEl) {
+          const labelSpan = sourceBtn.querySelector('[data-i18n]');
+          if (labelSpan) {
+            mobileLabelEl.textContent = labelSpan.textContent;
+            mobileLabelEl.setAttribute('data-i18n', labelSpan.getAttribute('data-i18n'));
+          }
+        }
+        toggleMobileTabMenu(false);
 
         if (window.renderMathInElement) {
           const activePane = document.getElementById('pane-' + tabId);
@@ -783,11 +855,92 @@
   <!-- Idiomas -->
   <script src="idioma.js"></script>
 
+  <!-- Traduções complementares: cobre textos que não passam pelo mecanismo data-i18n
+       de idioma.js (atributos title/aria-label e o idioma do <html>) -->
+  <script>
+    (function () {
+      const EXTRA_I18N = {
+        pt: {
+          theme_toggle_title: 'Alternar Tema',
+          gen_coef_a: 'Coeficiente A',
+          gen_index_n: 'Índice da Raiz (N)',
+          gen_radicand_k: 'Radicando K',
+          gen_term_b: 'Termo B',
+          gen_denom_c: 'Denominador C',
+          nav_aria: 'Módulos do Laboratório'
+        },
+        en: {
+          theme_toggle_title: 'Toggle Theme',
+          gen_coef_a: 'Coefficient A',
+          gen_index_n: 'Root Index (N)',
+          gen_radicand_k: 'Radicand K',
+          gen_term_b: 'Term B',
+          gen_denom_c: 'Denominator C',
+          nav_aria: 'Laboratory Modules'
+        },
+        es: {
+          theme_toggle_title: 'Alternar Tema',
+          gen_coef_a: 'Coeficiente A',
+          gen_index_n: 'Índice de la Raíz (N)',
+          gen_radicand_k: 'Radicando K',
+          gen_term_b: 'Término B',
+          gen_denom_c: 'Denominador C',
+          nav_aria: 'Módulos del Laboratorio'
+        },
+        fr: {
+          theme_toggle_title: 'Changer de thème',
+          gen_coef_a: 'Coefficient A',
+          gen_index_n: 'Indice de la racine (N)',
+          gen_radicand_k: 'Radicande K',
+          gen_term_b: 'Terme B',
+          gen_denom_c: 'Dénominateur C',
+          nav_aria: 'Modules du laboratoire'
+        }
+      };
+
+      function applyExtraI18n(lang) {
+        // Observação: o idioma.js original já faz document.documentElement.lang = lang
+        // dentro de mudarIdioma(), então não duplicamos essa parte aqui.
+        const dict = EXTRA_I18N[lang] || EXTRA_I18N.pt;
+
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) themeBtn.setAttribute('title', dict.theme_toggle_title);
+
+        const titleMap = {
+          'gen-a': dict.gen_coef_a,
+          'gen-n': dict.gen_index_n,
+          'gen-k': dict.gen_radicand_k,
+          'gen-b': dict.gen_term_b,
+          'gen-c': dict.gen_denom_c
+        };
+        Object.keys(titleMap).forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute('title', titleMap[id]);
+        });
+
+        document.querySelectorAll('nav[aria-label]').forEach((nav) => {
+          nav.setAttribute('aria-label', dict.nav_aria);
+        });
+        const mobileToggle = document.getElementById('mobileTabToggle');
+        if (mobileToggle) mobileToggle.setAttribute('aria-label', dict.nav_aria);
+      }
+
+      // idioma.js já define window.mudarIdioma neste ponto (script síncrono carregado acima);
+      // envolvemos a função original para também aplicar essas traduções complementares,
+      // sem precisar alterar idioma.js.
+      const originalMudarIdioma = window.mudarIdioma;
+      window.mudarIdioma = function (lang) {
+        if (typeof originalMudarIdioma === 'function') originalMudarIdioma(lang);
+        applyExtraI18n(lang);
+      };
+    })();
+  </script>
+
   <!-- MOTORES MATEMÁTICOS -->
   <script src="./engines/app.js" defer></script>
   <script src="./engines/tfa.js" defer></script>
   <script src="./engines/polinomio.js" defer></script>
-  <script src="./engines/grafico (1).js" defer></script>
+  <script src="./engines/grafico.js" defer></script>
   <script src="./engines/trigonometria.js" defer></script>
   <script src="./engines/logaritmo.js" defer></script>
 
